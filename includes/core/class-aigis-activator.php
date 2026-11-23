@@ -22,7 +22,19 @@ class AIGIS_Activator {
 		flush_rewrite_rules();
 
 		update_option( 'aigis_version', AIGIS_VERSION );
-		update_option( 'aigis_db_version', '1.0.0' );
+		update_option( 'aigis_db_version', '2.1.0' );
+	}
+
+	/**
+	 * Upgrade database tables when the plugin is updated without reactivation.
+	 */
+	public static function maybe_upgrade(): void {
+		$current_db = (string) get_option( 'aigis_db_version', '0.0.0' );
+		if ( version_compare( $current_db, '2.1.0', '<' ) ) {
+			self::create_tables();
+			self::seed_defaults();
+			update_option( 'aigis_db_version', '2.1.0' );
+		}
 	}
 
 	/**
@@ -51,7 +63,7 @@ class AIGIS_Activator {
 			notes           LONGTEXT            NOT NULL,
 			created_at      DATETIME            NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			updated_at      DATETIME            NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-			PRIMARY KEY (id),
+			PRIMARY KEY  (id),
 			KEY idx_status (status),
 			KEY idx_risk_level (risk_level),
 			KEY idx_integration_type (integration_type),
@@ -78,7 +90,7 @@ class AIGIS_Activator {
 			status          ENUM('success','error','timeout','guardrail-blocked') NOT NULL DEFAULT 'success',
 			error_code      VARCHAR(100)        NOT NULL DEFAULT '',
 			logged_at       DATETIME            NOT NULL DEFAULT CURRENT_TIMESTAMP,
-			PRIMARY KEY (id),
+			PRIMARY KEY  (id),
 			KEY idx_agent_id (agent_id),
 			KEY idx_user_id (user_id),
 			KEY idx_inventory_id (inventory_id),
@@ -101,7 +113,7 @@ class AIGIS_Activator {
 			before_state    LONGTEXT            NOT NULL,
 			after_state     LONGTEXT            NOT NULL,
 			occurred_at     DATETIME            NOT NULL DEFAULT CURRENT_TIMESTAMP,
-			PRIMARY KEY (id),
+			PRIMARY KEY  (id),
 			KEY idx_event_type (event_type),
 			KEY idx_object (object_type, object_id(100)),
 			KEY idx_actor (actor_user_id),
@@ -125,7 +137,7 @@ class AIGIS_Activator {
 			created_by      BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
 			created_at      DATETIME            NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			updated_at      DATETIME            NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-			PRIMARY KEY (id),
+			PRIMARY KEY  (id),
 			KEY idx_scope (scope_type, scope_value(100)),
 			KEY idx_period (period_start, period_end)
 		) $charset_collate;";
@@ -141,7 +153,7 @@ class AIGIS_Activator {
 			parameter_schema LONGTEXT            NOT NULL,
 			created_by       BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
 			created_at       DATETIME            NOT NULL DEFAULT CURRENT_TIMESTAMP,
-			PRIMARY KEY (id),
+			PRIMARY KEY  (id),
 			UNIQUE KEY idx_slug (slug)
 		) $charset_collate;";
 		dbDelta( $sql );
@@ -162,7 +174,7 @@ class AIGIS_Activator {
 			flag_reason      VARCHAR(500)        NOT NULL DEFAULT '',
 			executed_by      BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
 			executed_at      DATETIME            NOT NULL DEFAULT CURRENT_TIMESTAMP,
-			PRIMARY KEY (id),
+			PRIMARY KEY  (id),
 			KEY idx_batch (run_batch_id),
 			KEY idx_prompt (prompt_post_id),
 			KEY idx_variation (variation_id),
@@ -186,7 +198,7 @@ class AIGIS_Activator {
 			reviewer_notes    LONGTEXT            NOT NULL,
 			rulebook_version  VARCHAR(50)         NOT NULL DEFAULT '',
 			submitted_at      DATETIME            NOT NULL DEFAULT CURRENT_TIMESTAMP,
-			PRIMARY KEY (id),
+			PRIMARY KEY  (id),
 			KEY idx_agent_id (agent_id),
 			KEY idx_pass_fail (pass_fail),
 			KEY idx_false_negative (false_negative),
@@ -206,11 +218,39 @@ class AIGIS_Activator {
 			is_keyword_only TINYINT(1)          NOT NULL DEFAULT 0,
 			severity        ENUM('low','medium','high','critical') NOT NULL DEFAULT 'medium',
 			triggered_at    DATETIME            NOT NULL DEFAULT CURRENT_TIMESTAMP,
-			PRIMARY KEY (id),
+			PRIMARY KEY  (id),
 			KEY idx_agent_id (agent_id),
 			KEY idx_guardrail (guardrail_name),
 			KEY idx_risk_taxonomy (risk_taxonomy),
 			KEY idx_triggered_at (triggered_at)
+		) $charset_collate;";
+		dbDelta( $sql );
+
+		// --- Registered Agents (Agent 365 Control Plane) ---
+		$sql = "CREATE TABLE {$prefix}aigis_agents (
+			id                 BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+			slug               VARCHAR(100)        NOT NULL,
+			name               VARCHAR(255)        NOT NULL,
+			description        TEXT                NOT NULL,
+			agent_type         ENUM('internal','external_mcp','workflow') NOT NULL DEFAULT 'internal',
+			zone               ENUM('intranet','public','hybrid') NOT NULL DEFAULT 'intranet',
+			source_module      VARCHAR(100)        NOT NULL DEFAULT '',
+			owner_user_id      BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
+			role_scope         VARCHAR(100)        NOT NULL DEFAULT '',
+			allowed_abilities  LONGTEXT            NOT NULL,
+			blocked_abilities  LONGTEXT            NOT NULL,
+			model_id           BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
+			budget_monthly_usd DECIMAL(10,2)       NOT NULL DEFAULT 25.00,
+			pii_policy         ENUM('redact','block','warn','allow') NOT NULL DEFAULT 'redact',
+			status             ENUM('active','paused','revoked') NOT NULL DEFAULT 'active',
+			last_active_at     DATETIME            DEFAULT NULL,
+			created_at         DATETIME            NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			updated_at         DATETIME            NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+			PRIMARY KEY  (id),
+			UNIQUE KEY idx_slug (slug),
+			KEY idx_status (status),
+			KEY idx_zone (zone),
+			KEY idx_agent_type (agent_type)
 		) $charset_collate;";
 		dbDelta( $sql );
 	}
@@ -231,6 +271,9 @@ class AIGIS_Activator {
 		}
 		if ( false === get_option( 'aigis_dev_mode' ) ) {
 			add_option( 'aigis_dev_mode', false );
+		}
+		if ( false === get_option( 'aigis_blended_cost_per_1k_tokens' ) ) {
+			add_option( 'aigis_blended_cost_per_1k_tokens', 0.005 );
 		}
 		if ( false === get_option( 'aigis_openai_default_model' ) ) {
 			add_option( 'aigis_openai_default_model', 'gpt-4o' );

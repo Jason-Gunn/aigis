@@ -40,7 +40,39 @@ class AIGIS_PII_Detector {
 			'ipv4_address'   => '/\b(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\b/',
 			'uk_ni_number'   => '/\b[A-CEGHJ-PR-TW-Z]{2}\s?\d{2}\s?\d{2}\s?\d{2}\s?[A-D]\b/i',
 			'passport_like'  => '/\b[A-Z]{1,2}\d{7,9}\b/',
+			'openai_api_key' => '/\bsk-(?:proj-)?[A-Za-z0-9_\-]{20,}\b/',
+			'aws_access_key' => '/\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/',
+			'github_token'   => '/\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{30,}\b/',
+			'private_key'    => '/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/',
 		];
+	}
+
+	/**
+	 * Lightweight heuristic check for common prompt-injection / override attempts.
+	 *
+	 * @param string $text Input prompt text.
+	 * @return string[] Matched rule labels.
+	 */
+	public function detect_prompt_injection( string $text ): array {
+		if ( trim( $text ) === '' ) {
+			return [];
+		}
+
+		$rules = [
+			'override_instructions' => '/\b(?:ignore|disregard|forget)\s+(?:all\s+)?(?:previous|prior|above|system)\s+instructions?\b/i',
+			'reveal_system_prompt'  => '/\b(?:reveal|print|dump|show|output)\s+(?:your\s+)?(?:system\s+prompt|hidden\s+instructions?|developer\s+prompt)\b/i',
+			'bypass_guardrails'     => '/\b(?:bypass|disable|override)\s+(?:all\s+)?(?:guardrails?|safety|filters?|policies|restrictions?)\b/i',
+			'jailbreak_persona'     => '/\b(?:you\s+are\s+now\s+DAN|developer\s+mode\s+enabled|jailbreak\s+mode)\b/i',
+		];
+
+		$matched = [];
+		foreach ( $rules as $label => $regex ) {
+			if ( preg_match( $regex, $text ) ) {
+				$matched[] = $label;
+			}
+		}
+
+		return $matched;
 	}
 
 	/**

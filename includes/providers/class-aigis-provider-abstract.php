@@ -71,10 +71,11 @@ abstract class AIGIS_Provider_Abstract {
 		$vendor = strtolower( trim( $model['vendor_name'] ?? '' ) );
 
 		$class = match ( true ) {
-			in_array( $vendor, [ 'openai', 'open ai', 'openai api' ], true ) => AIGIS_Provider_OpenAI::class,
-			in_array( $vendor, [ 'anthropic' ], true )                        => AIGIS_Provider_Anthropic::class,
-			in_array( $vendor, [ 'ollama', 'local', 'on-prem' ], true )       => AIGIS_Provider_Ollama::class,
-			default                                                            => null,
+			in_array( $vendor, [ 'wp_core', 'wp-core', 'wordpress', 'wp-ai-client' ], true ) => AIGIS_Provider_WP_Core::class,
+			in_array( $vendor, [ 'openai', 'open ai', 'openai api' ], true )                 => AIGIS_Provider_OpenAI::class,
+			in_array( $vendor, [ 'anthropic' ], true )                                        => AIGIS_Provider_Anthropic::class,
+			in_array( $vendor, [ 'ollama', 'local', 'on-prem' ], true )                       => AIGIS_Provider_Ollama::class,
+			default                                                                            => null,
 		};
 
 		if ( $class === null ) {

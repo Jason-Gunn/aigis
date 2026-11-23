@@ -24,6 +24,7 @@ class AIGIS_Plugin {
 	 * Initialize all plugin components and register their hooks.
 	 */
 	private function init(): void {
+		AIGIS_Activator::maybe_upgrade();
 		AIGIS_Capabilities::register_roles_and_caps();
 
 		// CPTs and taxonomies — create instances then wire hooks via register().
@@ -37,7 +38,12 @@ class AIGIS_Plugin {
 		$db_audit      = new AIGIS_DB_Audit();
 		$db_usage      = new AIGIS_DB_Usage_Log();
 		$db_cost       = new AIGIS_DB_Cost();
+		$db_agents     = new AIGIS_DB_Agents();
 		$notifications = new AIGIS_Notifications();
+
+		// WP 7+ Abilities API & In-Process Governance Bridge.
+		$abilities_bridge = new AIGIS_Abilities_Bridge( $db_agents, $db_usage, $db_audit );
+		$abilities_bridge->register( $this->loader );
 
 		// Cron jobs — pass all required dependencies.
 		$cron = new AIGIS_Cron( $db_audit, $db_usage, $db_cost, $notifications );

@@ -57,6 +57,13 @@ class AIGIS_Admin {
 			],
 			[
 				'parent' => 'aigis-dashboard',
+				'title'  => __( 'Agents', 'ai-governance-suite' ),
+				'cap'    => AIGIS_Capabilities::VIEW_AI_INVENTORY,
+				'slug'   => 'aigis-agents',
+				'cb'     => [ new AIGIS_Page_Agents(), 'render' ],
+			],
+			[
+				'parent' => 'aigis-dashboard',
 				'title'  => __( 'AI Inventory', 'ai-governance-suite' ),
 				'cap'    => AIGIS_Capabilities::VIEW_AI_INVENTORY,
 				'slug'   => 'aigis-inventory',
