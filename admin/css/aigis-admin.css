@@ -4,27 +4,92 @@
  */
 
 /* =========================================================================
-   Variables
+   Shared ReAtrium / AIGIS Design Tokens (--ra-*)
+   Defaults match ReAtrium Daylight for standalone WP Admin; overridden
+   automatically with the active ReAtrium user preset when ReAtrium is active.
    ========================================================================= */
-:root {
-	--aigis-blue:      #2271b1;
-	--aigis-blue-dark: #135e96;
-	--aigis-green:     #00a32a;
-	--aigis-amber:     #dba617;
-	--aigis-red:       #d63638;
-	--aigis-gray-100:  #f6f7f7;
-	--aigis-gray-200:  #dcdcde;
-	--aigis-gray-600:  #646970;
-	--aigis-gray-900:  #1d2327;
-	--aigis-radius:    4px;
-	--aigis-shadow:    0 1px 3px rgba(0,0,0,.12);
+:root,
+.aigis-wrap {
+	--ra-bg:            #f3f5fa;
+	--ra-sidebar:       #ffffff;
+	--ra-surface:       #ffffff;
+	--ra-surface-2:     #f6f8fc;
+	--ra-surface-hover: #eef2f9;
+	--ra-border:        #e2e7f1;
+	--ra-border-soft:   rgba(15, 23, 42, 0.08);
+	--ra-text:          #0f172a;
+	--ra-text-soft:     #334155;
+	--ra-muted:         #64748b;
+	--ra-accent:        #7d64fa;
+	--ra-accent-hover:  #6c52ee;
+	--ra-accent-soft:   rgba(125, 100, 250, 0.12);
+	--ra-accent-text:   #5b45d6;
+	--ra-ok-bg:         #dcfce7;
+	--ra-ok-fg:         #166534;
+	--ra-warn-bg:       #fef3c7;
+	--ra-warn-fg:       #92400e;
+	--ra-danger-bg:     #fee2e2;
+	--ra-danger-fg:     #b91c1c;
+	--ra-shadow:        0 2px 10px rgba(15, 23, 42, 0.06);
+
+	/* Legacy --aigis-* aliases mapped to shared tokens */
+	--aigis-blue:       var(--ra-accent);
+	--aigis-blue-dark:  var(--ra-accent-hover);
+	--aigis-green:      var(--ra-ok-fg);
+	--aigis-amber:      var(--ra-warn-fg);
+	--aigis-red:        var(--ra-danger-fg);
+	--aigis-gray-100:   var(--ra-surface-2);
+	--aigis-gray-200:   var(--ra-border);
+	--aigis-gray-600:   var(--ra-muted);
+	--aigis-gray-900:   var(--ra-text);
+	--aigis-radius:     10px;
+	--aigis-shadow:     var(--ra-shadow);
 }
 
 /* =========================================================================
    Layout helpers
    ========================================================================= */
 .aigis-wrap {
-	margin-top: 16px;
+	margin: 16px 20px 24px 0;
+	padding: 20px 24px;
+	background: var(--ra-bg);
+	color: var(--ra-text);
+	border: 1px solid var(--ra-border);
+	border-radius: 12px;
+}
+.aigis-wrap h1,
+.aigis-wrap h2,
+.aigis-wrap h3,
+.aigis-wrap h4 {
+	color: var(--ra-text);
+}
+.aigis-wrap p,
+.aigis-wrap li,
+.aigis-wrap td,
+.aigis-wrap th,
+.aigis-wrap label {
+	color: var(--ra-text-soft);
+}
+.aigis-wrap a {
+	color: var(--ra-accent-text);
+}
+.aigis-wrap code {
+	background: var(--ra-surface-2);
+	color: var(--ra-text);
+	border: 1px solid var(--ra-border-soft);
+	border-radius: 5px;
+	padding: 2px 6px;
+}
+.aigis-wrap input[type="text"],
+.aigis-wrap input[type="number"],
+.aigis-wrap input[type="url"],
+.aigis-wrap input[type="password"],
+.aigis-wrap input[type="date"],
+.aigis-wrap select,
+.aigis-wrap textarea {
+	background: var(--ra-surface-2);
+	color: var(--ra-text);
+	border-color: var(--ra-border);
 }
 .aigis-row {
 	display: flex;
@@ -52,9 +117,9 @@
 	margin-bottom: 24px;
 }
 .aigis-kpi-card {
-	background: #fff;
-	border: 1px solid var(--aigis-gray-200);
-	border-top: 3px solid var(--aigis-blue);
+	background: var(--ra-surface);
+	border: 1px solid var(--ra-border);
+	border-top: 3px solid var(--ra-accent);
 	border-radius: var(--aigis-radius);
 	padding: 16px 20px;
 	box-shadow: var(--aigis-shadow);
@@ -80,8 +145,8 @@
    Cards / panels
    ========================================================================= */
 .aigis-card {
-	background: #fff;
-	border: 1px solid var(--aigis-gray-200);
+	background: var(--ra-surface);
+	border: 1px solid var(--ra-border);
 	border-radius: var(--aigis-radius);
 	box-shadow: var(--aigis-shadow);
 	padding: 20px 24px;
@@ -149,7 +214,7 @@
 	vertical-align: middle;
 }
 .aigis-table tbody tr:hover {
-	background: #f0f6fc;
+	background: var(--ra-surface-hover);
 }
 .aigis-table .column-actions {
 	white-space: nowrap;
@@ -172,17 +237,17 @@
 .aigis-badge-pass,
 .aigis-badge-active,
 .aigis-badge-approved,
-.aigis-badge-resolved { background: #e6f4ea; color: #1a7a34; }
+.aigis-badge-resolved { background: var(--ra-ok-bg); color: var(--ra-ok-fg); }
 .aigis-badge-fail,
 .aigis-badge-error,
-.aigis-badge-open     { background: #fce8e8; color: #a31c1f; }
+.aigis-badge-open     { background: var(--ra-danger-bg); color: var(--ra-danger-fg); }
 .aigis-badge-flagged,
 .aigis-badge-warn,
-.aigis-badge-pending  { background: #fef9e2; color: #8a6b00; }
+.aigis-badge-pending  { background: var(--ra-warn-bg); color: var(--ra-warn-fg); }
 .aigis-badge-inactive,
 .aigis-badge-retired,
-.aigis-badge-draft    { background: var(--aigis-gray-200); color: var(--aigis-gray-600); }
-.aigis-badge-investigating { background: #e8f0fe; color: #1a56a4; }
+.aigis-badge-draft    { background: var(--ra-surface-2); color: var(--ra-muted); }
+.aigis-badge-investigating { background: var(--ra-accent-soft); color: var(--ra-accent-text); }
 
 /* =========================================================================
    Progress / budget bars
@@ -280,8 +345,8 @@
 .aigis-sandbox-output {
 	margin-top: 12px;
 	padding: 10px 12px;
-	background: #fff;
-	border: 1px solid var(--aigis-gray-200);
+	background: var(--ra-surface);
+	border: 1px solid var(--ra-border);
 	border-radius: var(--aigis-radius);
 	font-family: monospace;
 	font-size: .875rem;
@@ -305,8 +370,8 @@
 }
 .aigis-mermaid-preview {
 	flex: 2;
-	background: #fff;
-	border: 1px solid var(--aigis-gray-200);
+	background: var(--ra-surface);
+	border: 1px solid var(--ra-border);
 	border-radius: var(--aigis-radius);
 	padding: 16px;
 	min-height: 200px;
@@ -380,7 +445,7 @@
 	margin: 8px 0;
 	font-size: .875rem;
 }
-.aigis-notice-info    { background: #e8f0fe; border-color: var(--aigis-blue);  color: #1a56a4; }
-.aigis-notice-success { background: #e6f4ea; border-color: var(--aigis-green); color: #1a7a34; }
-.aigis-notice-warn    { background: #fef9e2; border-color: var(--aigis-amber); color: #7a5c00; }
-.aigis-notice-error   { background: #fce8e8; border-color: var(--aigis-red);   color: #a31c1f; }
+.aigis-notice-info    { background: var(--ra-accent-soft); border-color: var(--ra-accent);    color: var(--ra-accent-text); }
+.aigis-notice-success { background: var(--ra-ok-bg);       border-color: var(--ra-ok-fg);     color: var(--ra-ok-fg); }
+.aigis-notice-warn    { background: var(--ra-warn-bg);     border-color: var(--ra-warn-fg);   color: var(--ra-warn-fg); }
+.aigis-notice-error   { background: var(--ra-danger-bg);   border-color: var(--ra-danger-fg); color: var(--ra-danger-fg); }

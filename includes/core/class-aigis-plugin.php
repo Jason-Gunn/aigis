@@ -63,8 +63,29 @@ class AIGIS_Plugin {
 		// User login audit hook.
 		$this->loader->add_action( 'wp_login', $db_audit, 'log_user_login', 10, 2 );
 
+		// Optional ReAtrium Module integration (only fires when ReAtrium is active).
+		$this->loader->add_action( 'reatrium_register_modules', $this, 'register_reatrium_module' );
+
 		if ( is_admin() ) {
 			$this->init_admin( $notifications );
+		}
+	}
+
+	/**
+	 * Register AIGIS as a first-class 3-column module inside ReAtrium's portal
+	 * when ReAtrium is active on the same WordPress site.
+	 *
+	 * @param ReAtrium_Module_Registry $registry ReAtrium module registry.
+	 */
+	public function register_reatrium_module( $registry ): void {
+		if ( ! is_object( $registry ) || ! method_exists( $registry, 'register' ) ) {
+			return;
+		}
+
+		require_once AIGIS_PLUGIN_DIR . 'includes/integrations/class-aigis-reatrium-module.php';
+
+		if ( class_exists( 'AIGIS_ReAtrium_Module' ) ) {
+			$registry->register( new AIGIS_ReAtrium_Module() );
 		}
 	}
 

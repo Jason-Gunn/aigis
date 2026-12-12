@@ -16,7 +16,17 @@
 if ( ! defined( 'ABSPATH' ) ) exit;
 ?>
 <div class="wrap aigis-wrap">
-	<h1><?php esc_html_e( 'AI Governance Dashboard', 'ai-governance-suite' ); ?></h1>
+	<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap;">
+		<h1 style="display:flex;align-items:center;gap:10px;margin:0;padding:0;">
+			<img src="<?php echo esc_url( AIGIS_PLUGIN_URL . 'assets/aigis-logo.svg' ); ?>" alt="AIGIS" width="28" height="28">
+			<span><?php esc_html_e( 'AI Governance Dashboard', 'ai-governance-suite' ); ?></span>
+		</h1>
+		<?php if ( class_exists( 'ReAtrium_Portal' ) ) : ?>
+			<a href="<?php echo esc_url( ReAtrium_Portal::portal_url( 'aigis' ) ); ?>" class="button button-primary">
+				<?php esc_html_e( 'Open in ReAtrium Portal ↗', 'ai-governance-suite' ); ?>
+			</a>
+		<?php endif; ?>
+	</div>
 
 	<!-- KPI cards -->
 	<div class="aigis-kpi-grid">

@@ -21,6 +21,7 @@ class AIGIS_Admin {
 	public function register( AIGIS_Loader $loader ): void {
 		$loader->add_action( 'admin_menu', $this, 'register_menus' );
 		$loader->add_action( 'admin_menu', $this, 'ensure_dashboard_submenu_first', 999 );
+		$loader->add_action( 'admin_head', $this, 'render_admin_menu_icon_styles' );
 		$loader->add_action( 'admin_enqueue_scripts', $this, 'enqueue_assets' );
 		$loader->add_action( 'admin_notices', $this, 'show_initial_api_key_notice' );
 		$loader->add_action( 'wp_ajax_aigis_inbox_unread_count',    $this, 'ajax_inbox_unread_count' );
@@ -43,7 +44,7 @@ class AIGIS_Admin {
 			AIGIS_Capabilities::VIEW_AI_INVENTORY,
 			'aigis-dashboard',
 			[ new AIGIS_Page_Dashboard(), 'render' ],
-			'dashicons-shield-alt',
+			AIGIS_PLUGIN_URL . 'assets/aigis-logo.svg',
 			30
 		);
 
@@ -158,6 +159,13 @@ class AIGIS_Admin {
 		array_unshift( $submenu['aigis-dashboard'], $dashboard_item );
 	}
 
+	/**
+	 * Keep the custom SVG logo neatly sized in the WordPress admin sidebar.
+	 */
+	public function render_admin_menu_icon_styles(): void {
+		echo '<style>#toplevel_page_aigis-dashboard .wp-menu-image img{width:20px;height:20px;padding-top:7px;opacity:1;}</style>';
+	}
+
 	// -----------------------------------------------------------------------
 	// Asset loading
 	// -----------------------------------------------------------------------
@@ -174,6 +182,37 @@ class AIGIS_Admin {
 			[],
 			AIGIS_VERSION
 		);
+
+		// Inherit the active user's ReAtrium theme preset tokens when ReAtrium Theming is active.
+		if ( class_exists( 'ReAtrium_Module_Theming' ) ) {
+			$preset_slug = ReAtrium_Module_Theming::get_active_preset_slug();
+			$presets     = ReAtrium_Module_Theming::get_presets();
+			$mode        = (string) ( $presets[ $preset_slug ]['mode'] ?? 'dark' );
+			$tokens      = ReAtrium_Module_Theming::get_preset_tokens( $preset_slug );
+
+			if ( $mode === 'dark' ) {
+				$tokens = array_merge(
+					[
+						'--ra-ok-bg'     => 'rgba(34, 197, 94, 0.15)',
+						'--ra-ok-fg'     => '#4ade80',
+						'--ra-warn-bg'   => 'rgba(245, 158, 11, 0.16)',
+						'--ra-warn-fg'   => '#fbbf24',
+						'--ra-danger-bg' => 'rgba(239, 68, 68, 0.14)',
+						'--ra-danger-fg' => '#f87171',
+						'--ra-shadow'    => '0 8px 28px rgba(0, 0, 0, 0.35)',
+					],
+					$tokens
+				);
+			}
+
+			$decls = [];
+			foreach ( $tokens as $var => $val ) {
+				$decls[] = esc_attr( $var ) . ':' . esc_attr( $val );
+			}
+			if ( ! empty( $decls ) ) {
+				wp_add_inline_style( 'aigis-admin', '.aigis-wrap{' . implode( ';', $decls ) . '}' );
+			}
+		}
 
 		wp_enqueue_script(
 			'aigis-admin',
@@ -360,6 +399,7 @@ class AIGIS_Admin {
 
 		// 2. Truncate all custom tables.
 		$tables = [
+			$wpdb->prefix . 'aigis_agents',
 			$wpdb->prefix . 'aigis_ai_inventory',
 			$wpdb->prefix . 'aigis_usage_logs',
 			$wpdb->prefix . 'aigis_audit_trail',
@@ -384,6 +424,9 @@ class AIGIS_Admin {
 			'aigis_notification_inbox_cap', 'aigis_notification_inbox', 'aigis_eval_sample_rate_pct',
 			'aigis_eval_rulebook', 'aigis_tracev_rules', 'aigis_risk_taxonomy',
 			'aigis_stake_levels', 'aigis_test_data_db_ids',
+			'aigis_embedding_provider', 'aigis_embedding_endpoint',
+			'aigis_embedding_model', 'aigis_embedding_api_key',
+			'aigis_blended_cost_per_1k_tokens',
 		];
 		foreach ( $options as $opt ) {
 			delete_option( $opt );
