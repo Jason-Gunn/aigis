@@ -224,15 +224,28 @@
 			return;
 		}
 
-		if ( navigator.clipboard ) {
+		function copyFallback() {
+			const ta = document.createElement( 'textarea' );
+			ta.value = text;
+			ta.setAttribute( 'readonly', '' );
+			ta.style.position = 'fixed';
+			ta.style.opacity = '0';
+			document.body.appendChild( ta );
+			ta.select();
+			try {
+				document.execCommand( 'copy' );
+				onCopied( $btn );
+			} finally {
+				document.body.removeChild( ta );
+			}
+		}
+
+		if ( navigator.clipboard && navigator.clipboard.writeText ) {
 			navigator.clipboard.writeText( text ).then( function () {
 				onCopied( $btn );
-			} );
+			}, copyFallback );
 		} else {
-			// Fallback for older browsers.
-			$field.select();
-			document.execCommand( 'copy' );
-			onCopied( $btn );
+			copyFallback();
 		}
 	} );
 

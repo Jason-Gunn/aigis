@@ -327,6 +327,38 @@ class AIGIS_Admin {
 				</button>
 			</p>
 		</div>
+		<script>
+		(function () {
+			document.querySelectorAll('.aigis-copy-key').forEach(function (btn) {
+				if (btn.dataset.aigisBound) { return; }
+				btn.dataset.aigisBound = '1';
+				btn.addEventListener('click', function () {
+					var key = btn.getAttribute('data-key') || '';
+					if (!key) { return; }
+					var done = function () {
+						var orig = btn.textContent;
+						btn.textContent = <?php echo wp_json_encode( __( 'Copied!', 'ai-governance-suite' ) ); ?>;
+						setTimeout(function () { btn.textContent = orig; }, 2000);
+					};
+					var fallback = function () {
+						var ta = document.createElement('textarea');
+						ta.value = key;
+						ta.setAttribute('readonly', '');
+						ta.style.position = 'fixed';
+						ta.style.opacity = '0';
+						document.body.appendChild(ta);
+						ta.select();
+						try { document.execCommand('copy'); done(); } finally { document.body.removeChild(ta); }
+					};
+					if (navigator.clipboard && navigator.clipboard.writeText) {
+						navigator.clipboard.writeText(key).then(done, fallback);
+					} else {
+						fallback();
+					}
+				});
+			});
+		})();
+		</script>
 		<?php
 	}
 

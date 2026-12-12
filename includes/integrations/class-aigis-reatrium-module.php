@@ -180,7 +180,7 @@ class AIGIS_ReAtrium_Module extends ReAtrium_Abstract_Module {
 			}
 
 			$db_agents = new AIGIS_DB_Agents();
-			$agent     = $db_agents->get_by_id( $agent_id );
+			$agent     = $db_agents->get( $agent_id );
 			if ( $agent ) {
 				$old_status = (string) $agent->status;
 				$db_agents->update( [ 'status' => $new_status ], [ 'id' => $agent_id ] );
@@ -258,7 +258,7 @@ class AIGIS_ReAtrium_Module extends ReAtrium_Abstract_Module {
 	// Cross-Portal Hooks: Alerts, Global Search, Topbar Utility, Scoped CSS
 	// -----------------------------------------------------------------------
 
-	public function filter_portal_alerts( array $alerts, string $current_view ): array {
+	public function filter_portal_alerts( array $alerts, string $current_view = '' ): array {
 		if ( ! $this->can_access_portal() ) {
 			return $alerts;
 		}
@@ -381,7 +381,7 @@ class AIGIS_ReAtrium_Module extends ReAtrium_Abstract_Module {
 		return $groups;
 	}
 
-	public function render_topbar_utility( string $current_view ): void {
+	public function render_topbar_utility( string $current_view = '' ): void {
 		if ( ! $this->can_access_portal() ) {
 			return;
 		}
@@ -407,7 +407,7 @@ class AIGIS_ReAtrium_Module extends ReAtrium_Abstract_Module {
 		<?php
 	}
 
-	public function output_portal_styles( string $current_view ): void {
+	public function output_portal_styles( string $current_view = '' ): void {
 		?>
 		<style id="aigis-reatrium-portal-styles">
 			.aigis-status-pill {
@@ -969,7 +969,7 @@ class AIGIS_ReAtrium_Module extends ReAtrium_Abstract_Module {
 
 	private function render_section_agents(): void {
 		$db_agents = new AIGIS_DB_Agents();
-		$agents    = $db_agents->get_all( [ 'orderby' => 'name', 'order' => 'ASC', 'limit' => 100 ] );
+		$agents    = $db_agents->get_all( 'name', 'ASC', 100 );
 		?>
 		<div class="aigis-p-card">
 			<div class="aigis-p-card-head">
@@ -1333,87 +1333,136 @@ class AIGIS_ReAtrium_Module extends ReAtrium_Abstract_Module {
 	}
 
 	// -----------------------------------------------------------------------
-	// COLUMN 3: RIGHT RAIL (Metrics, Sync Tool, Incident Composer, Shortcuts)
+	// COLUMN 3: RIGHT RAIL (Borderless: Primary Action, At a Glance, Modal, Tools)
 	// -----------------------------------------------------------------------
 
 	public function render_right_rail(): void {
 		$metrics = $this->collect_summary_metrics();
 		?>
 		<div class="ra-widget">
-			<div class="ra-widget-title"><?php esc_html_e( 'Governance Snapshot', 'ai-governance-suite' ); ?></div>
-			<div class="ra-metrics">
-				<div class="ra-metric">
-					<div class="ra-metric-val"><?php echo esc_html( (string) $metrics['active_agents'] ); ?></div>
-					<div class="ra-metric-lbl"><?php esc_html_e( 'Active Agents', 'ai-governance-suite' ); ?></div>
+			<?php if ( $this->can_manage_governance() ) : ?>
+				<form method="post" action="<?php echo esc_url( $this->section_url( $this->current_section() ) ); ?>">
+					<?php wp_nonce_field( 'aigis_portal_sync_modules' ); ?>
+					<input type="hidden" name="aigis_portal_action" value="sync_reatrium_modules">
+					<button type="submit" class="ra-btn-primary">
+						↻ <?php esc_html_e( 'Sync module agents', 'ai-governance-suite' ); ?>
+					</button>
+				</form>
+				<p class="ra-widget-desc">
+					<?php
+					printf(
+						/* translators: %d: number of enabled ReAtrium modules */
+						esc_html__( 'Monitoring %d active ReAtrium module(s). Pull newly declared agents into AIGIS.', 'ai-governance-suite' ),
+						$metrics['enabled_modules']
+					);
+					?>
+				</p>
+			<?php else : ?>
+				<button class="ra-btn-primary" type="button" data-ra-modal-open="aigisIncidentModal">
+					+ <?php esc_html_e( 'Report an AI incident', 'ai-governance-suite' ); ?>
+				</button>
+				<p class="ra-widget-desc"><?php esc_html_e( 'Log an AI safety, privacy, or policy issue for governance review.', 'ai-governance-suite' ); ?></p>
+			<?php endif; ?>
+		</div>
+
+		<div class="ra-widget">
+			<h3><?php esc_html_e( 'At a glance', 'ai-governance-suite' ); ?></h3>
+			<div class="ra-stat-list">
+				<div class="ra-stat-row">
+					<span class="ra-stat-label">
+						<span class="ra-dot" style="background:#22c55e;"></span>
+						<span><?php esc_html_e( 'Active agents', 'ai-governance-suite' ); ?></span>
+					</span>
+					<span class="ra-stat-val is-accent"><?php echo esc_html( (string) $metrics['active_agents'] ); ?></span>
 				</div>
-				<div class="ra-metric">
-					<div class="ra-metric-val"><?php echo esc_html( (string) $metrics['open_incidents'] ); ?></div>
-					<div class="ra-metric-lbl"><?php esc_html_e( 'Incidents', 'ai-governance-suite' ); ?></div>
+				<div class="ra-stat-row">
+					<span class="ra-stat-label">
+						<span class="ra-dot" style="background:<?php echo $metrics['open_incidents'] > 0 ? '#ef4444' : '#94a3b8'; ?>;"></span>
+						<span><?php esc_html_e( 'Open incidents', 'ai-governance-suite' ); ?></span>
+					</span>
+					<span class="ra-stat-val<?php echo $metrics['open_incidents'] > 0 ? ' is-accent' : ''; ?>"><?php echo esc_html( (string) $metrics['open_incidents'] ); ?></span>
 				</div>
-			</div>
-			<div class="ra-metrics" style="margin-top:8px;">
-				<div class="ra-metric">
-					<div class="ra-metric-val"><?php echo esc_html( (string) $metrics['guardrails_30d'] ); ?></div>
-					<div class="ra-metric-lbl"><?php esc_html_e( 'Guardrails', 'ai-governance-suite' ); ?></div>
+				<div class="ra-stat-row">
+					<span class="ra-stat-label">
+						<span class="ra-dot" style="background:#f59e0b;"></span>
+						<span><?php esc_html_e( 'Guardrails (30d)', 'ai-governance-suite' ); ?></span>
+					</span>
+					<span class="ra-stat-val"><?php echo esc_html( (string) $metrics['guardrails_30d'] ); ?></span>
 				</div>
-				<div class="ra-metric">
-					<div class="ra-metric-val">$<?php echo esc_html( number_format( $metrics['mtd_cost'], 2 ) ); ?></div>
-					<div class="ra-metric-lbl"><?php esc_html_e( 'MTD Spend', 'ai-governance-suite' ); ?></div>
+				<div class="ra-stat-row">
+					<span class="ra-stat-label">
+						<span class="ra-dot" style="background:#7d64fa;"></span>
+						<span><?php esc_html_e( 'MTD spend', 'ai-governance-suite' ); ?></span>
+					</span>
+					<span class="ra-stat-val">$<?php echo esc_html( number_format( $metrics['mtd_cost'], 2 ) ); ?></span>
 				</div>
 			</div>
 		</div>
 
 		<?php if ( $this->can_manage_governance() ) : ?>
 			<div class="ra-widget">
-				<div class="ra-widget-title"><?php esc_html_e( 'Module Sync', 'ai-governance-suite' ); ?></div>
-				<p class="ra-widget-desc">
-					<?php
-					printf(
-						/* translators: %d: number of enabled ReAtrium modules */
-						esc_html__( 'Monitoring %d active ReAtrium module(s). Sync newly enabled module agents into AIGIS.', 'ai-governance-suite' ),
-						$metrics['enabled_modules']
-					);
-					?>
-				</p>
-				<form method="post" action="<?php echo esc_url( $this->section_url( $this->current_section() ) ); ?>">
-					<?php wp_nonce_field( 'aigis_portal_sync_modules' ); ?>
-					<input type="hidden" name="aigis_portal_action" value="sync_reatrium_modules">
-					<button type="submit" class="ra-btn-primary" style="width:100%;">
-						<?php esc_html_e( 'Sync Module Agents', 'ai-governance-suite' ); ?>
-					</button>
-				</form>
+				<button class="ra-rail-action" type="button" data-ra-modal-open="aigisIncidentModal">
+					<span><?php esc_html_e( 'Report an AI incident', 'ai-governance-suite' ); ?></span>
+					<span class="ra-rail-action-plus">+</span>
+				</button>
 			</div>
 		<?php endif; ?>
 
-		<details class="ra-composer">
-			<summary>
-				<span class="ra-composer-plus">+</span>
-				<span><?php esc_html_e( 'Report AI Incident', 'ai-governance-suite' ); ?></span>
-			</summary>
-			<form class="ra-composer-form" method="post" action="<?php echo esc_url( $this->section_url( 'incidents' ) ); ?>">
-				<?php wp_nonce_field( 'aigis_portal_report_incident' ); ?>
-				<input type="hidden" name="aigis_portal_action" value="report_incident">
-				<input class="ra-input" type="text" name="incident_title" placeholder="<?php esc_attr_e( 'Short incident title…', 'ai-governance-suite' ); ?>" required>
-				<select class="ra-input" name="incident_severity">
-					<option value="low"><?php esc_html_e( 'Severity: Low', 'ai-governance-suite' ); ?></option>
-					<option value="medium" selected><?php esc_html_e( 'Severity: Medium', 'ai-governance-suite' ); ?></option>
-					<option value="high"><?php esc_html_e( 'Severity: High', 'ai-governance-suite' ); ?></option>
-					<option value="critical"><?php esc_html_e( 'Severity: Critical', 'ai-governance-suite' ); ?></option>
-				</select>
-				<textarea class="ra-input" name="incident_details" rows="3" placeholder="<?php esc_attr_e( 'What happened, which module/agent was involved?', 'ai-governance-suite' ); ?>"></textarea>
-				<button type="submit" class="ra-btn-primary"><?php esc_html_e( 'Log Incident', 'ai-governance-suite' ); ?></button>
-			</form>
-		</details>
-
 		<div class="ra-widget">
-			<div class="ra-widget-title"><?php esc_html_e( 'Deep Governance Tools', 'ai-governance-suite' ); ?></div>
-			<div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">
-				<a class="aigis-p-btn-sm" href="<?php echo esc_url( admin_url( 'admin.php?page=aigis-inventory' ) ); ?>"><?php esc_html_e( 'AI Inventory ↗', 'ai-governance-suite' ); ?></a>
-				<a class="aigis-p-btn-sm" href="<?php echo esc_url( admin_url( 'admin.php?page=aigis-analytics' ) ); ?>"><?php esc_html_e( 'Analytics Charts ↗', 'ai-governance-suite' ); ?></a>
-				<a class="aigis-p-btn-sm" href="<?php echo esc_url( admin_url( 'admin.php?page=aigis-eval' ) ); ?>"><?php esc_html_e( 'Evaluations ↗', 'ai-governance-suite' ); ?></a>
-				<a class="aigis-p-btn-sm" href="<?php echo esc_url( admin_url( 'admin.php?page=aigis-stress-tests' ) ); ?>"><?php esc_html_e( 'Stress Tests ↗', 'ai-governance-suite' ); ?></a>
+			<h3><?php esc_html_e( 'Governance tools', 'ai-governance-suite' ); ?></h3>
+			<div class="ra-filter-list">
+				<a class="ra-filter-btn" href="<?php echo esc_url( admin_url( 'admin.php?page=aigis-inventory' ) ); ?>">
+					<span class="ra-filter-label"><span><?php esc_html_e( 'AI Inventory', 'ai-governance-suite' ); ?></span></span>
+					<span class="ra-count">↗</span>
+				</a>
+				<a class="ra-filter-btn" href="<?php echo esc_url( admin_url( 'admin.php?page=aigis-analytics' ) ); ?>">
+					<span class="ra-filter-label"><span><?php esc_html_e( 'Analytics Charts', 'ai-governance-suite' ); ?></span></span>
+					<span class="ra-count">↗</span>
+				</a>
+				<a class="ra-filter-btn" href="<?php echo esc_url( admin_url( 'admin.php?page=aigis-eval' ) ); ?>">
+					<span class="ra-filter-label"><span><?php esc_html_e( 'Evaluations', 'ai-governance-suite' ); ?></span></span>
+					<span class="ra-count">↗</span>
+				</a>
+				<a class="ra-filter-btn" href="<?php echo esc_url( admin_url( 'admin.php?page=aigis-stress-tests' ) ); ?>">
+					<span class="ra-filter-label"><span><?php esc_html_e( 'Stress Tests', 'ai-governance-suite' ); ?></span></span>
+					<span class="ra-count">↗</span>
+				</a>
 			</div>
 		</div>
+
+		<dialog class="ra-modal" id="aigisIncidentModal" aria-labelledby="aigisIncidentModalTitle">
+			<div class="ra-modal-head">
+				<h2 id="aigisIncidentModalTitle"><?php esc_html_e( 'Report an AI incident', 'ai-governance-suite' ); ?></h2>
+				<button class="ra-modal-close" type="button" data-ra-modal-close aria-label="<?php esc_attr_e( 'Close', 'ai-governance-suite' ); ?>">✕</button>
+			</div>
+			<form method="post" action="<?php echo esc_url( $this->section_url( 'incidents' ) ); ?>">
+				<?php wp_nonce_field( 'aigis_portal_report_incident' ); ?>
+				<input type="hidden" name="aigis_portal_action" value="report_incident">
+				<div class="ra-modal-body">
+					<div class="ra-modal-field">
+						<label for="aigisIncidentTitle"><?php esc_html_e( 'Incident title', 'ai-governance-suite' ); ?></label>
+						<input type="text" id="aigisIncidentTitle" name="incident_title" placeholder="<?php esc_attr_e( 'e.g. Unexpected PII in assistant summary', 'ai-governance-suite' ); ?>" required>
+					</div>
+					<div class="ra-modal-field">
+						<label for="aigisIncidentSeverity"><?php esc_html_e( 'Severity', 'ai-governance-suite' ); ?></label>
+						<select id="aigisIncidentSeverity" name="incident_severity">
+							<option value="low"><?php esc_html_e( 'Low', 'ai-governance-suite' ); ?></option>
+							<option value="medium" selected><?php esc_html_e( 'Medium', 'ai-governance-suite' ); ?></option>
+							<option value="high"><?php esc_html_e( 'High', 'ai-governance-suite' ); ?></option>
+							<option value="critical"><?php esc_html_e( 'Critical', 'ai-governance-suite' ); ?></option>
+						</select>
+					</div>
+					<div class="ra-modal-field">
+						<label for="aigisIncidentDetails"><?php esc_html_e( 'Details', 'ai-governance-suite' ); ?></label>
+						<textarea id="aigisIncidentDetails" name="incident_details" rows="5" placeholder="<?php esc_attr_e( 'Describe what happened and which module or agent was involved…', 'ai-governance-suite' ); ?>"></textarea>
+					</div>
+				</div>
+				<div class="ra-modal-foot">
+					<button class="ra-btn-ghost" type="button" data-ra-modal-close><?php esc_html_e( 'Cancel', 'ai-governance-suite' ); ?></button>
+					<button type="submit" class="ra-btn-solid"><?php esc_html_e( 'Log incident', 'ai-governance-suite' ); ?></button>
+				</div>
+			</form>
+		</dialog>
 		<?php
 	}
 
@@ -1504,7 +1553,7 @@ class AIGIS_ReAtrium_Module extends ReAtrium_Abstract_Module {
 		$db_agents = new AIGIS_DB_Agents();
 		$db_usage  = new AIGIS_DB_Usage_Log();
 
-		$agents             = $db_agents->get_all( [ 'limit' => 500 ] );
+		$agents             = $db_agents->get_all( 'id', 'DESC', 500 );
 		$active_agents      = 0;
 		$paused_agents      = 0;
 		$over_budget_agents = 0;
