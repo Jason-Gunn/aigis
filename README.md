@@ -99,6 +99,13 @@ AIGIS registers granular capabilities on activation and assigns sensible default
 
 ---
 
+## Documentation
+
+- **User & Administrator Manual:** [docs/USER-GUIDE.md](docs/USER-GUIDE.md) (also available in-plugin under **WP Admin → AI Governance → User Manual**)
+- **ReAtrium Integration Spec:** [ReAtrium AIGIS Integration Guide](https://github.com/Jason-Gunn/ReAtrium/blob/main/docs/AIGIS-INTEGRATION.md)
+
+---
+
 ## Requirements
 
 - **WordPress** 6.4+ (WordPress 7.0+ for native AI Client & Abilities API)
