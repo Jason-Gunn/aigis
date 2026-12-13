@@ -22,7 +22,7 @@ class AIGIS_Activator {
 		flush_rewrite_rules();
 
 		update_option( 'aigis_version', AIGIS_VERSION );
-		update_option( 'aigis_db_version', '2.1.0' );
+		update_option( 'aigis_db_version', '2.2.0' );
 	}
 
 	/**
@@ -30,10 +30,10 @@ class AIGIS_Activator {
 	 */
 	public static function maybe_upgrade(): void {
 		$current_db = (string) get_option( 'aigis_db_version', '0.0.0' );
-		if ( version_compare( $current_db, '2.1.0', '<' ) ) {
+		if ( version_compare( $current_db, '2.2.0', '<' ) ) {
 			self::create_tables();
 			self::seed_defaults();
-			update_option( 'aigis_db_version', '2.1.0' );
+			update_option( 'aigis_db_version', '2.2.0' );
 		}
 	}
 
@@ -140,6 +140,31 @@ class AIGIS_Activator {
 			PRIMARY KEY  (id),
 			KEY idx_scope (scope_type, scope_value(100)),
 			KEY idx_period (period_start, period_end)
+		) $charset_collate;";
+		dbDelta( $sql );
+
+		// --- Fixed AI Subscriptions & Seat Licenses ---
+		$sql = "CREATE TABLE {$prefix}aigis_subscriptions (
+			id               BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+			name             VARCHAR(255)        NOT NULL DEFAULT '',
+			vendor           VARCHAR(255)        NOT NULL DEFAULT '',
+			billing_model    ENUM('seat','flat','local_amortized') NOT NULL DEFAULT 'seat',
+			seat_count       INT UNSIGNED        NOT NULL DEFAULT 1,
+			unit_cost_usd    DECIMAL(12,2)       NOT NULL DEFAULT 0.00,
+			monthly_cost_usd DECIMAL(12,2)       NOT NULL DEFAULT 0.00,
+			department       VARCHAR(255)        NOT NULL DEFAULT '',
+			project_tag      VARCHAR(255)        NOT NULL DEFAULT '',
+			inventory_id     BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
+			status           ENUM('active','paused','canceled') NOT NULL DEFAULT 'active',
+			notes            TEXT                NOT NULL,
+			created_by       BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
+			created_at       DATETIME            NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			updated_at       DATETIME            NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+			PRIMARY KEY  (id),
+			KEY idx_status (status),
+			KEY idx_department (department(100)),
+			KEY idx_project_tag (project_tag(100)),
+			KEY idx_vendor (vendor(100))
 		) $charset_collate;";
 		dbDelta( $sql );
 

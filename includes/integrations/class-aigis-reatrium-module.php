@@ -1234,6 +1234,7 @@ class AIGIS_ReAtrium_Module extends ReAtrium_Abstract_Module {
 
 	private function render_section_cost(): void {
 		global $wpdb;
+		$metrics     = $this->collect_summary_metrics();
 		$usage_table = $wpdb->prefix . 'aigis_usage_logs';
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$by_agent = $wpdb->get_results(
@@ -1247,7 +1248,69 @@ class AIGIS_ReAtrium_Module extends ReAtrium_Abstract_Module {
 			 ORDER BY cost_usd DESC, calls DESC
 			 LIMIT 30"
 		) ?: [];
+		$subscriptions = class_exists( 'AIGIS_DB_Subscriptions' ) ? ( new AIGIS_DB_Subscriptions() )->get_active() : [];
 		?>
+		<div class="aigis-portal-kpis">
+			<div class="aigis-portal-kpi">
+				<div class="aigis-portal-kpi-label"><?php esc_html_e( 'MTD API Spend', 'ai-governance-suite' ); ?></div>
+				<div class="aigis-portal-kpi-val">$<?php echo esc_html( number_format( (float) $metrics['mtd_variable'], 2 ) ); ?></div>
+				<div class="aigis-portal-kpi-sub"><?php esc_html_e( 'Variable token usage', 'ai-governance-suite' ); ?></div>
+			</div>
+			<div class="aigis-portal-kpi">
+				<div class="aigis-portal-kpi-label"><?php esc_html_e( 'Fixed Subscriptions', 'ai-governance-suite' ); ?></div>
+				<div class="aigis-portal-kpi-val">$<?php echo esc_html( number_format( (float) $metrics['mtd_fixed'], 2 ) ); ?></div>
+				<div class="aigis-portal-kpi-sub"><?php printf( esc_html__( '%d active plan(s)', 'ai-governance-suite' ), count( $subscriptions ) ); ?></div>
+			</div>
+			<div class="aigis-portal-kpi">
+				<div class="aigis-portal-kpi-label"><?php esc_html_e( 'Total Monthly Cost', 'ai-governance-suite' ); ?></div>
+				<div class="aigis-portal-kpi-val">$<?php echo esc_html( number_format( (float) $metrics['mtd_cost'], 2 ) ); ?></div>
+				<div class="aigis-portal-kpi-sub"><?php esc_html_e( 'API + fixed licenses', 'ai-governance-suite' ); ?></div>
+			</div>
+		</div>
+
+		<?php if ( ! empty( $subscriptions ) ) : ?>
+			<div class="aigis-p-card">
+				<div class="aigis-p-card-head">
+					<h3><?php esc_html_e( 'Active Fixed AI Subscriptions', 'ai-governance-suite' ); ?></h3>
+					<a class="aigis-p-btn-sm" href="<?php echo esc_url( admin_url( 'admin.php?page=aigis-cost' ) ); ?>">
+						<?php esc_html_e( 'Manage Subscriptions', 'ai-governance-suite' ); ?>
+					</a>
+				</div>
+				<div class="aigis-p-table-wrap">
+					<table class="aigis-p-table">
+						<thead>
+							<tr>
+								<th><?php esc_html_e( 'Plan', 'ai-governance-suite' ); ?></th>
+								<th><?php esc_html_e( 'Billing', 'ai-governance-suite' ); ?></th>
+								<th><?php esc_html_e( 'Scope', 'ai-governance-suite' ); ?></th>
+								<th><?php esc_html_e( 'Monthly', 'ai-governance-suite' ); ?></th>
+							</tr>
+						</thead>
+						<tbody>
+							<?php foreach ( $subscriptions as $s ) :
+								$billing = $s['billing_model'] === 'seat'
+									? sprintf( '%d × $%s', (int) $s['seat_count'], number_format( (float) $s['unit_cost_usd'], 2 ) )
+									: ( $s['billing_model'] === 'local_amortized' ? __( 'Local / GPU', 'ai-governance-suite' ) : __( 'Flat', 'ai-governance-suite' ) );
+								$scope   = implode( ' / ', array_filter( [ $s['department'] ?? '', $s['project_tag'] ?? '' ] ) ) ?: __( 'Global', 'ai-governance-suite' );
+								?>
+								<tr>
+									<td>
+										<strong style="color:var(--ra-text);"><?php echo esc_html( $s['name'] ); ?></strong>
+										<?php if ( ! empty( $s['vendor'] ) ) : ?>
+											<div style="font-size:11px;color:var(--ra-muted);"><?php echo esc_html( $s['vendor'] ); ?></div>
+										<?php endif; ?>
+									</td>
+									<td><span class="aigis-p-pill"><?php echo esc_html( $billing ); ?></span></td>
+									<td><?php echo esc_html( $scope ); ?></td>
+									<td><strong style="color:var(--ra-text);">$<?php echo esc_html( number_format( (float) $s['monthly_cost_usd'], 2 ) ); ?></strong></td>
+								</tr>
+							<?php endforeach; ?>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		<?php endif; ?>
+
 		<div class="aigis-p-card">
 			<div class="aigis-p-card-head">
 				<h3><?php esc_html_e( '30-Day AI Spend by Agent & Module', 'ai-governance-suite' ); ?></h3>
@@ -1570,8 +1633,12 @@ class AIGIS_ReAtrium_Module extends ReAtrium_Abstract_Module {
 			}
 		}
 
-		$kpi_raw  = $db_usage->get_kpi_stats( 30 );
-		$mtd_cost = $db_usage->get_mtd_cost();
+		$kpi_raw      = $db_usage->get_kpi_stats( 30 );
+		$mtd_variable = $db_usage->get_mtd_cost();
+		$mtd_fixed    = class_exists( 'AIGIS_DB_Subscriptions' )
+			? ( new AIGIS_DB_Subscriptions() )->get_monthly_total( 'global' )
+			: 0.0;
+		$mtd_cost     = round( $mtd_variable + $mtd_fixed, 2 );
 
 		$gt_table = $wpdb->prefix . 'aigis_guardrail_triggers';
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
@@ -1614,6 +1681,8 @@ class AIGIS_ReAtrium_Module extends ReAtrium_Abstract_Module {
 			'over_budget_agents' => $over_budget_agents,
 			'calls_30d'          => (int) ( $kpi_raw->total_calls ?? 0 ),
 			'tokens_30d'         => (int) ( $kpi_raw->total_tokens ?? 0 ),
+			'mtd_variable'       => (float) $mtd_variable,
+			'mtd_fixed'          => (float) $mtd_fixed,
 			'mtd_cost'           => (float) $mtd_cost,
 			'guardrails_30d'     => $guardrails_30d,
 			'guardrails_24h'     => $guardrails_24h,

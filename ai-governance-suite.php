@@ -45,6 +45,7 @@ function aigis_load_dependencies(): void {
 	require_once AIGIS_PLUGIN_DIR . 'includes/db/class-aigis-db-inventory.php';
 	require_once AIGIS_PLUGIN_DIR . 'includes/db/class-aigis-db-usage-log.php';
 	require_once AIGIS_PLUGIN_DIR . 'includes/db/class-aigis-db-cost.php';
+	require_once AIGIS_PLUGIN_DIR . 'includes/db/class-aigis-db-subscriptions.php';
 	require_once AIGIS_PLUGIN_DIR . 'includes/db/class-aigis-db-eval.php';
 	require_once AIGIS_PLUGIN_DIR . 'includes/db/class-aigis-db-agents.php';
 

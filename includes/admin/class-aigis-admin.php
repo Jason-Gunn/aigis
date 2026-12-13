@@ -436,6 +436,7 @@ class AIGIS_Admin {
 			$wpdb->prefix . 'aigis_usage_logs',
 			$wpdb->prefix . 'aigis_audit_trail',
 			$wpdb->prefix . 'aigis_cost_budgets',
+			$wpdb->prefix . 'aigis_subscriptions',
 			$wpdb->prefix . 'aigis_stress_test_variations',
 			$wpdb->prefix . 'aigis_stress_test_runs',
 			$wpdb->prefix . 'aigis_eval_results',

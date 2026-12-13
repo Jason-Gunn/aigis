@@ -16,7 +16,8 @@ class AIGIS_DB_Cost extends AIGIS_DB {
 	}
 
 	/**
-	 * Calculate actual spend for a given scope and period using usage_logs data.
+	 * Calculate actual spend (variable API usage + active fixed subscriptions)
+	 * for a given scope and period.
 	 *
 	 * @param string $scope_type  'global'|'department'|'project'
 	 * @param string $scope_value Department name or project tag depending on scope.
@@ -24,6 +25,19 @@ class AIGIS_DB_Cost extends AIGIS_DB {
 	 * @return float Total cost in USD.
 	 */
 	public function get_actual_spend( string $scope_type, string $scope_value = '', string $period_type = 'monthly' ): float {
+		$parts = $this->get_spend_breakdown( $scope_type, $scope_value, $period_type );
+		return $parts['total'];
+	}
+
+	/**
+	 * Return variable API spend, fixed subscription spend, and combined total for a scope.
+	 *
+	 * @param string $scope_type  'global'|'department'|'project'
+	 * @param string $scope_value Department name or project tag.
+	 * @param string $period_type 'monthly'|'custom'
+	 * @return array{variable: float, fixed: float, total: float}
+	 */
+	public function get_spend_breakdown( string $scope_type, string $scope_value = '', string $period_type = 'monthly' ): array {
 		global $wpdb;
 		$usage_table = $wpdb->prefix . 'aigis_usage_logs';
 
@@ -34,29 +48,39 @@ class AIGIS_DB_Cost extends AIGIS_DB {
 
 		if ( $scope_type === 'project' && $scope_value !== '' ) {
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			return (float) $wpdb->get_var(
+			$variable = (float) $wpdb->get_var(
 				$wpdb->prepare(
 					"SELECT COALESCE(SUM(cost_usd), 0) FROM `{$usage_table}` WHERE {$date_sql} AND project_tag = %s",
 					$scope_value
 				)
 			);
-		}
-
-		if ( $scope_type === 'department' && $scope_value !== '' ) {
+		} elseif ( $scope_type === 'department' && $scope_value !== '' ) {
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			return (float) $wpdb->get_var(
+			$variable = (float) $wpdb->get_var(
 				$wpdb->prepare(
 					"SELECT COALESCE(SUM(cost_usd), 0) FROM `{$usage_table}` WHERE {$date_sql} AND department = %s",
 					$scope_value
 				)
 			);
+		} else {
+			// Global scope: sum all activity this month.
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$variable = (float) $wpdb->get_var(
+				"SELECT COALESCE(SUM(cost_usd), 0) FROM `{$usage_table}` WHERE {$date_sql}"
+			);
 		}
 
-		// Global scope — sum all activity this month.
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		return (float) $wpdb->get_var(
-			"SELECT COALESCE(SUM(cost_usd), 0) FROM `{$usage_table}` WHERE {$date_sql}"
-		);
+		$fixed = 0.0;
+		if ( class_exists( 'AIGIS_DB_Subscriptions' ) ) {
+			$db_subs = new AIGIS_DB_Subscriptions();
+			$fixed   = $db_subs->get_monthly_total( $scope_type, $scope_value );
+		}
+
+		return [
+			'variable' => round( $variable, 4 ),
+			'fixed'    => round( $fixed, 2 ),
+			'total'    => round( $variable + $fixed, 4 ),
+		];
 	}
 
 	/**

@@ -24,7 +24,10 @@ class AIGIS_Page_Dashboard {
 		$usage_data = $db_usage->get_sessions_over_time( 30 );
 		$model_data = $db_usage->get_model_breakdown( 30 );
 		$eval_stats = $db_eval->get_summary_stats( 30 );
-		$mtd_cost   = $db_usage->get_mtd_cost();
+		$mtd_fixed = class_exists( 'AIGIS_DB_Subscriptions' )
+			? ( new AIGIS_DB_Subscriptions() )->get_monthly_total( 'global' )
+			: 0.0;
+		$mtd_cost  = round( $db_usage->get_mtd_cost() + $mtd_fixed, 2 );
 
 		$incidents = get_posts( [
 			'post_type'      => 'aigis_incident',
