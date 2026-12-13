@@ -1,179 +1,112 @@
-# AIGIS: The AI Governance and Infrastructure Suite
+<p align="center">
+  <img src="assets/aigis-github-header-hdmi.png" alt="AIGIS for WordPress: The AI governance control plane for your team's agents, data, and spend." width="100%">
+</p>
 
-> Note: This plugin is in early beta. APIs, database schemas, and admin UI may change between versions without notice. Feedback, bug reports, and pull requests are welcome.
+# AIGIS
 
-## Overview
+**More than an audit log, it's the AI governance control plane for your team's agents, policies, and spend.**
 
-AIGIS is a comprehensive WordPress plugin that brings enterprise-grade AI governance capabilities to any WordPress site. It gives teams the tools to **manage, audit, control, and continuously improve** how AI systems are used across their organization, all from within the WordPress admin.
+AIGIS (AI Governance & Infrastructure Suite) is an open-source, self-hosted AI governance platform built for **WordPress**. It gives organizations a single place to register AI agents, enforce PII and DLP guardrails, set monthly budgets, manage approved prompts and skills, track incidents, and maintain an immutable audit trail. Run it standalone in WP Admin, or pair it with **[ReAtrium](https://github.com/Jason-Gunn/ReAtrium)** to unlock a native 3-column governance workspace inside your team's intranet.
 
-### What it does
-
-| Capability | Details |
-|---|---|
-| **AI Inventory** | Central registry of every AI model, vendor, and integration in use |
-| **Prompt Library** | Version-controlled prompts with sandbox testing and one-click promotion |
-| **Skills Repository** | Governed agent skills with readiness scoring, lifecycle review, markdown import/export, and linked governance assets |
-| **Policy Management** | Formal AI-use policies with approval workflows and expiry tracking |
-| **Workflow Designer** | Visual Mermaid-powered diagrams for documenting AI workflows |
-| **Incident Tracking** | CPT-based incident log with status transitions and linked policies |
-| **Analytics** | Usage trends, token consumption, model breakdown, and department cost |
-| **Cost & Budgets** | Per-scope budgets with 80%/100% alert thresholds |
-| **Evaluation** | Automated and human-reviewed AI output quality scoring |
-| **Guardrail API** | REST endpoint for real-time PII detection and content filtering |
-| **Audit Trail** | Immutable, append-only log of every significant plugin action |
-| **Notifications** | Admin-inbox notification system with unread badge |
-| **REST API** | Authenticated API for external systems to log usage and trigger guardrails |
+> **Beta Notice:** AIGIS is in active beta. APIs, database schemas, and UI layouts may evolve between releases. Feedback, bug reports, and pull requests are welcome.
 
 ---
 
-## Requirements
+## Why AIGIS?
 
-- **WordPress** 6.4 or later
-- **PHP** 8.1 or later (tested on 8.3)
-- **MySQL** 5.7+ / MariaDB 10.4+
-- **Chart.js 4.x**: **UMD build** (`chart.umd.min.js`) placed at `admin/js/vendor/chart.umd.min.js`  
-  Download: `https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js`
-- **Mermaid.js 10.x**: IIFE build placed at `admin/js/vendor/mermaid.min.js`  
-  Download: `https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js`
+Teams are adopting AI faster than ever: internal assistants, automated helpdesk triage, custom scripts, and WordPress 7+ Abilities are showing up across every department. The risk isn't using AI, it's losing visibility into which agents are running, what data they can touch, and how much they cost.
 
-> **Note:** Vendor JS files are not bundled in the repository. Download them separately and place them in `admin/js/vendor/` before activating. The plugin will fall back to the jsDelivr CDN for Chart.js if the local UMD file is absent.
+Enterprise governance suites are built for Fortune 500 budgets and per-seat contracts. Small and mid-sized teams still need real guardrails, kill-switches, and auditability without bolting on another expensive SaaS vendor.
 
----
+**AIGIS puts real AI governance directly inside WordPress so your team can ship AI workflows with confidence.**
 
-## Installation
-
-1. Clone or download this repository into `wp-content/plugins/ai-governance-suite/`
-2. Download the vendor JS files (see Requirements above)
-3. In WordPress admin go to **Plugins → Installed Plugins** and activate **AI Governance & Infrastructure Suite**
-4. On first activation a REST API key is generated and displayed once; copy it immediately
-5. Navigate to **AI Governance** in the admin sidebar to get started
+- **Control Every Agent in One Place:** Register internal, public, and hybrid AI agents, toggle instant kill-switches, restrict which WordPress 7+ Abilities each agent can invoke, and cap monthly USD spend.
+- **Stop Leaks Before They Happen:** Scan prompts in real time for PII, secrets, and prompt-injection patterns with configurable `redact`, `block`, or `warn` policies, plus strict public vs. confidential zone enforcement.
+- **Standalone or ReAtrium-Native:** Works out of the box on any WordPress site, and automatically becomes a first-class 3-column module inside [ReAtrium](https://github.com/Jason-Gunn/ReAtrium) when both plugins are active.
 
 ---
 
-## Repository Structure
+## What AIGIS Gives Your Team
 
-```
-ai-governance-suite/
-├── admin/
-│   ├── css/                    # Admin stylesheet
-│   ├── js/                     # Admin JS (aigis-admin.js, aigis-charts.js, aigis-workflow-diagram.js)
-│   │   └── vendor/             # chart.umd.min.js, mermaid.min.js (not in repo; see Requirements)
-│   └── views/                  # PHP view templates (one folder per admin area)
-├── includes/
-│   ├── core/                   # Bootstrap, loader, activator, deactivator, orchestrator
-│   ├── admin/                  # Admin page controllers (AIGIS_Page_*)
-│   ├── api/                    # REST API controllers (AIGIS_REST_*)
-│   ├── cpt/                    # Custom Post Type classes (AIGIS_CPT_*)
-│   ├── db/                     # Database abstraction layer (AIGIS_DB_*)
-│   ├── helpers/                # Capabilities, PII detector, notifications, cron, test data
-│   └── providers/              # AI provider adapters (OpenAI, Anthropic, Ollama)
-├── tests/                      # Placeholder for automated test coverage
-├── ai-governance-suite.php     # Plugin bootstrap
-└── uninstall.php               # Clean uninstall (drops all DB tables and options)
-```
+AIGIS ships with a complete governance toolkit covering runtime controls, lifecycle management, and observability:
 
-### Layout notes
-
-- Runtime plugin code stays in `admin/` and `includes/` so the WordPress load path remains simple.
-- Core bootstrapping classes are grouped in `includes/core/` to separate framework wiring from feature code.
-- Local notes and scratch material can live in `_resources/`, which is gitignored and not committed.
+| Capability | What It Gives Your Team |
+| :--- | :--- |
+| 🤖 **Agent Control Plane** | Central registry of AI agents with instant Pause/Resume kill-switches, zone boundaries (`intranet`, `public`, `hybrid`), allowed/blocked WP 7+ Abilities, and monthly spend caps. |
+| 🛡️ **Guardrails & DLP** | Real-time PII and secret scanning, prompt-injection detection, zone boundary enforcement, and a dedicated guardrail trigger log. |
+| 🧩 **Skills Repository** | Governed agent skills with structured specifications, readiness scoring, lifecycle review (*Draft* → *Review* → *Staging* → *Production*), and Markdown import/export. |
+| 📝 **Prompt Library** | Version-controlled prompt templates with live sandbox testing and one-click environment promotion. |
+| 📜 **Policies & Incidents** | Formal AI-use policies with approval workflows and expiry alerts, paired with incident tracking, severity levels, and postmortems. |
+| 📊 **Analytics, Cost & Budgets** | 30-day session volume, token usage, latency, model/module spend breakdowns, and per-scope budget alerts at 80% and 100%. |
+| 🧪 **Evaluation & Stress Tests** | Automated and human-reviewed output quality scoring alongside stress-test variation runs. |
+| 🔀 **Workflow Designer** | Visual Mermaid-powered diagrams for documenting and reviewing multi-step AI workflows. |
+| 🗄️ **AI Inventory & Embedding Hub** | Central registry of AI models, vendors, and connectors, plus an optional OpenAI/Ollama embedding hub for RAG pipelines. |
+| 🔒 **Immutable Audit Trail** | Append-only log of agent actions, WordPress 7+ Ability executions, guardrail blocks, and governance changes. |
 
 ---
 
-## REST API
+## Dual-Mode: Standalone or Paired with ReAtrium
 
-All endpoints live under `/wp-json/ai-governance/v1/`.
+AIGIS is a single plugin that adapts automatically to your WordPress stack with zero hard dependencies:
 
-External integrations should use the plugin-managed `X-AIGIS-API-Key`. WordPress-authenticated requests (cookie or Application Password) are also supported when the caller already holds the specific AIGIS capability required by the endpoint. Being logged in to WordPress alone is not sufficient.
+- **Standalone Mode:** Manage everything from **WP Admin → AI Governance** with full dashboards, charts, CPT editors, and REST API access.
+- **Paired with [ReAtrium](https://github.com/Jason-Gunn/ReAtrium):** When ReAtrium is active on the same site, AIGIS automatically registers itself via `reatrium_register_modules` and unlocks:
+  - A **3-column AI Governance portal** at `/intranet/aigis/` with ReAtrium's left navigation rail, stretching center workspace, borderless right-rail stats, and native incident-reporting modal.
+  - **Shared Theming:** Both `/intranet/aigis/` and AIGIS's WP Admin pages automatically inherit the user's active ReAtrium theme preset (*Midnight*, *Daylight*, *Nordic Slate*, *Evergreen*, *Warm Paper*, *High Contrast*, or custom brand themes) via `--ra-*` CSS variables.
+  - **Active Module Telemetry:** Live introspection of every enabled ReAtrium core and community module, including CPT record counts, registered WP 7+ Abilities, declared agents, and 30-day AI usage/spend.
+  - **Whole-Intranet Alerts & Search:** Open incidents, 24-hour guardrail hits, paused agents, and over-budget warnings appear in ReAtrium's top-right notification bell, while agents and governance assets are searchable from the global `Ctrl K` bar.
+
+---
+
+## REST API & WordPress 7+ Abilities
+
+AIGIS exposes both an authenticated REST API under `/wp-json/ai-governance/v1/` and native WordPress 7+ Abilities (`aigis/check-guardrail`, `aigis/list-approved-skills`, `aigis/report-incident`) along with in-process governance hooks (`aigis_before_ai_call`, `aigis_after_ai_call`, `aigis_can_agent_execute_ability`, `aigis_register_agent_if_missing`).
+
+External integrations should authenticate with the plugin-managed `X-AIGIS-API-Key` header. WordPress-authenticated requests (cookie or Application Password) are also supported when the caller holds the specific AIGIS capability required by the endpoint.
 
 | Method | Endpoint | Description |
-|---|---|---|
-| `POST` | `/log` | Log an AI usage event |
-| `GET` | `/routing` | Get model routing rules |
-| `GET` | `/skills` | List approved skills for runtime and integration use |
-| `GET` | `/skills/{slug-or-id}` | Fetch a single approved skill with relationships and markdown export |
-| `POST` | `/guardrail/check` | Check a prompt against guardrails (PII detection etc.) |
+| :--- | :--- | :--- |
+| `POST` | `/log` | Record an AI usage event (tokens, latency, cost, status) |
+| `GET` | `/routing` | Fetch model routing rules |
+| `GET` | `/skills` | List production-approved skills for runtime use |
+| `GET` | `/skills/{slug-or-id}` | Fetch a single approved skill with relationships and Markdown export |
+| `POST` | `/guardrail/check` | Scan prompt text for PII, secrets, and policy violations |
 | `POST` | `/eval` | Submit an evaluation result |
 
-### Skills module highlights
+---
 
-- New `Agent Skills` custom post type for reusable agent capabilities
-- Structured specification fields for description, trigger phrases, output contract, edge cases, examples, team, and output format
-- Lifecycle workflow spanning Draft, Pending Review, Staging, and Production
-- Readiness scoring to surface missing structure before production approval
-- Markdown round-trip export/import for external review and bulk editing
-- Relationship mapping to prompts, workflows, policies, incidents, and linked inventory records
-- Read-only REST access to approved skills for runtime integration
+## Quick Start
+
+1. **Install & Activate** AIGIS in `wp-content/plugins/ai-governance-suite/` on WordPress 6.4+ (WordPress 7.0+ recommended for native AI & Abilities).
+2. **Copy Your API Key:** On first activation, a REST API key is generated and shown once in the admin notice. Copy and store it safely.
+3. **Explore or Seed Sample Data:** Open **WP Admin → AI Governance → Settings → Developer Tools** to optionally generate sample data across every governance section.
+4. **Pair with ReAtrium (Optional):** If [ReAtrium](https://github.com/Jason-Gunn/ReAtrium) is active, visit **`/intranet/aigis/`** and click **Sync module agents** to import agents from all enabled intranet modules.
 
 ---
 
 ## Roles & Capabilities
 
-AIGIS adds a dedicated set of capabilities and assigns them to WordPress roles on activation:
+AIGIS registers granular capabilities on activation and assigns sensible defaults to WordPress roles:
 
 | Capability | Administrator | Editor |
-|---|---|---|
-| `aigis_view_ai_inventory` | ✅ | ✅ |
-| `aigis_manage_ai_inventory` | ✅ | No |
-| `aigis_view_analytics` | ✅ | ✅ |
-| `aigis_view_costs` | ✅ | No |
-| `aigis_manage_budgets` | ✅ | No |
-| `aigis_manage_skills` | ✅ | No |
-| `aigis_approve_skills` | ✅ | No |
-| `aigis_use_skills` | ✅ | No |
-| `aigis_view_skills` | ✅ | ✅ |
-| `aigis_manage_policies` | ✅ | No |
-| `aigis_manage_workflows` | ✅ | ✅ |
-| `aigis_manage_incidents` | ✅ | ✅ |
-| `aigis_view_eval` | ✅ | ✅ |
-| `aigis_manage_eval` | ✅ | No |
-| `aigis_manage_api_keys` | ✅ | No |
-| `aigis_manage_settings` | ✅ | No |
+| :--- | :---: | :---: |
+| `aigis_view_ai_inventory` / `aigis_view_analytics` / `aigis_view_skills` / `aigis_view_eval` | ✅ | ✅ |
+| `aigis_manage_workflows` / `aigis_manage_incidents` | ✅ | ✅ |
+| `aigis_manage_ai_inventory` / `aigis_manage_policies` / `aigis_manage_eval` | ✅ | No |
+| `aigis_view_costs` / `aigis_manage_budgets` | ✅ | No |
+| `aigis_manage_skills` / `aigis_approve_skills` / `aigis_use_skills` | ✅ | No |
+| `aigis_manage_api_keys` / `aigis_manage_settings` | ✅ | No |
 
 ---
 
-## Development
+## Requirements
 
-### Generating test data
-
-In WordPress admin go to **AI Governance → Settings → Developer Tools** and click **Generate Test Data**. This populates every section of the plugin with realistic sample records, including skills linked to prompts, workflows, policies, incidents, and inventory records. Use **Purge Test Data** to remove them cleanly.
-
-### Release 1.1.0
-
-- Added the new `Agent Skills` module with custom capabilities and governed lifecycle management
-- Added skill readiness validation, relationship mapping, and review actions in the admin
-- Added markdown import/export for skills and seeded skill test data in Developer Tools
-- Added approved-skills REST endpoints for integration and runtime consumption
-- Updated settings and reference manuals to document the new module
-
-### Running a PHP lint check inside Docker
-
-```bash
-docker exec <wordpress-container> bash -c \
-  'find /var/www/html/wp-content/plugins/ai-governance-suite -name "*.php" \
-   | xargs -I{} php -l {}'
-```
-
----
-
-## Beta Status & Known Limitations
-
-- **In active development**: features and database schemas may change
-- **Vendor assets not bundled**: Chart.js and Mermaid.js must be supplied separately
-- **Provider sandbox**: the OpenAI/Anthropic/Ollama adapters are scaffolded; live API calls require valid API keys configured in Settings
-- **No automated test suite yet**: unit and integration tests are a planned next step
-- **Cron jobs**: `aigis_prune_usage_logs` and `aigis_check_budget_alerts` are scheduled on activation; verify they run in your environment (some managed hosts disable WP-Cron)
-
----
+- **WordPress** 6.4+ (WordPress 7.0+ for native AI Client & Abilities API)
+- **PHP** 8.1+
+- **MySQL** 5.7+ / **MariaDB** 10.4+
+- **Optional:** [ReAtrium](https://github.com/Jason-Gunn/ReAtrium) for the integrated 3-column intranet workspace and shared theming
+- **Optional local vendor assets:** Chart.js 4.x UMD (`admin/js/vendor/chart.umd.min.js`, falls back to jsDelivr CDN if absent) and Mermaid.js 10.x (`admin/js/vendor/mermaid.min.js`) for workflow diagrams
 
 ## License
 
-MIT License - see [LICENSE](LICENSE) for full text.
-
-This plugin is provided as-is, with no warranty. Use in production at your own risk during the beta period.
-
----
-
-## Contributing
-
-Issues, feature requests, and pull requests are welcome. Please open an issue first to discuss significant changes before submitting a PR.
+MIT License. See [LICENSE](LICENSE).
