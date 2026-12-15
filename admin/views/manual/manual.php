@@ -85,7 +85,7 @@ if ( ! array_key_exists( $active_tab, $tabs ) ) {
 			<h2><?php esc_html_e( 'Getting Started', 'ai-governance-suite' ); ?></h2>
 			<ol>
 				<li><strong><?php esc_html_e( 'Activate & Copy Your API Key:', 'ai-governance-suite' ); ?></strong> <?php esc_html_e( 'On first activation, AIGIS creates all 10 database tables, 5 CPTs, 4 custom roles, scheduled cron jobs, and a one-time X-AIGIS-API-Key. Copy and store that key safely (you can rotate it later under Settings).', 'ai-governance-suite' ); ?></li>
-				<li><strong><?php esc_html_e( 'Configure Providers (Optional):', 'ai-governance-suite' ); ?></strong> <?php esc_html_e( 'Under AI Governance → Settings, enter OpenAI, Anthropic, or Ollama credentials for Prompt Sandbox testing, and set your blended fallback token cost rate.', 'ai-governance-suite' ); ?></li>
+				<li><strong><?php esc_html_e( 'Configure Providers (Optional):', 'ai-governance-suite' ); ?></strong> <?php esc_html_e( 'Under AIGIS → Settings, enter OpenAI, Anthropic, or Ollama credentials for Prompt Sandbox testing, and set your blended fallback token cost rate.', 'ai-governance-suite' ); ?></li>
 				<li><strong><?php esc_html_e( 'Register Models & Agents:', 'ai-governance-suite' ); ?></strong> <?php esc_html_e( 'Add models in AI Inventory and agents in AI Agents (or click Sync Module Agents to import all active ReAtrium module agents automatically).', 'ai-governance-suite' ); ?></li>
 				<li><strong><?php esc_html_e( 'Explore with Sample Data:', 'ai-governance-suite' ); ?></strong> <?php esc_html_e( 'Go to Settings → Developer Tools and click Generate Test Data to populate sample records across every section. Use Remove Test Data to purge only tracked sample records.', 'ai-governance-suite' ); ?></li>
 			</ol>
@@ -93,7 +93,7 @@ if ( ! array_key_exists( $active_tab, $tabs ) ) {
 		<?php elseif ( 'agents' === $active_tab ) : ?>
 
 			<h2><?php esc_html_e( 'AI Agents Control Plane', 'ai-governance-suite' ); ?></h2>
-			<p><?php esc_html_e( 'Manage every internal, public, or hybrid AI agent from AI Governance → Agents (or /intranet/aigis/?section=agents in ReAtrium).', 'ai-governance-suite' ); ?></p>
+			<p><?php esc_html_e( 'Manage every internal, public, or hybrid AI agent from AIGIS → Agents (or /intranet/aigis/?section=agents in ReAtrium).', 'ai-governance-suite' ); ?></p>
 			<ul>
 				<li><strong><?php esc_html_e( 'Instant Kill-Switch:', 'ai-governance-suite' ); ?></strong> <?php esc_html_e( 'Pause or disable any agent to immediately block its pre-flight AI calls and log a guardrail trigger.', 'ai-governance-suite' ); ?></li>
 				<li><strong><?php esc_html_e( 'Zones (intranet / public / hybrid):', 'ai-governance-suite' ); ?></strong> <?php esc_html_e( 'Public-zone agents automatically block confidential payloads and strictly enforce prompt-injection blocking.', 'ai-governance-suite' ); ?></li>

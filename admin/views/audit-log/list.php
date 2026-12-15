@@ -47,7 +47,7 @@ $export_url = wp_nonce_url( add_query_arg( 'export', '1', $base_url ), 'aigis_ex
 		<a href="<?php echo esc_url( $export_url ); ?>" class="button">
 			⬇ <?php esc_html_e( 'Export CSV', 'ai-governance-suite' ); ?>
 		</a>
-		<span style="margin-left:8px;color:#646970;font-size:.875rem;">
+		<span class="aigis-text-muted" style="margin-left:8px;font-size:.875rem;">
 			<?php printf( esc_html( _n( '%s record', '%s records', $total, 'ai-governance-suite' ) ), number_format( $total ) ); ?>
 		</span>
 	</div>
@@ -78,7 +78,7 @@ $export_url = wp_nonce_url( add_query_arg( 'export', '1', $base_url ), 'aigis_ex
 						<td>
 							<?php echo esc_html( $row->object_type ); ?>
 							<?php if ( $row->object_id ) : ?>
-								<span style="color:#646970"> #<?php echo esc_html( $row->object_id ); ?></span>
+								<span class="aigis-text-muted"> #<?php echo esc_html( $row->object_id ); ?></span>
 							<?php endif; ?>
 						</td>
 						<td>

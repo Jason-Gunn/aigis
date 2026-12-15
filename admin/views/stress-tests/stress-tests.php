@@ -47,7 +47,7 @@ $base_url = admin_url( 'admin.php?page=aigis-stress-tests' );
 								<label style="display:block;margin-bottom:4px;">
 									<input type="checkbox" name="variation_ids[]" value="<?php echo esc_attr( $v->id ); ?>">
 									<?php echo esc_html( $v->name ); ?>
-									<span style="color:#646970;font-size:.8125rem"> — <?php echo esc_html( $v->category ); ?></span>
+									<span class="aigis-text-muted" style="font-size:.8125rem"> — <?php echo esc_html( $v->category ); ?></span>
 								</label>
 								<?php endforeach; ?>
 								<?php if ( empty( $variations ) ) : ?>

@@ -19,9 +19,11 @@
 		return;
 	}
 
+	const isDark = document.body && document.body.classList.contains( 'aigis-theme-dark' );
+
 	mermaidApi.initialize( {
 		startOnLoad : false,
-		theme       : 'default',
+		theme       : isDark ? 'dark' : 'default',
 		flowchart   : { useMaxWidth: true, htmlLabels: true },
 		securityLevel: 'strict',
 	} );
@@ -40,7 +42,7 @@
 		const trimmed = ( code || '' ).trim();
 
 		if ( ! trimmed ) {
-			preview.innerHTML = '<p style="color:#646970;font-size:.875rem;">Enter a Mermaid diagram above to see the preview.</p>';
+			preview.innerHTML = '<p class="aigis-text-muted" style="font-size:.875rem;">Enter a Mermaid diagram above to see the preview.</p>';
 			hideError();
 			return;
 		}

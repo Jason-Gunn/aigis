@@ -393,11 +393,25 @@ $can_manage = current_user_can( AIGIS_Capabilities::MANAGE_BUDGETS );
 	</div>
 	<?php endif; ?>
 
-	<!-- Cost trend chart -->
-	<div class="aigis-card">
-		<h3><?php esc_html_e( 'Daily Variable API Spend (30 Days)', 'ai-governance-suite' ); ?></h3>
-		<div class="aigis-chart-wrap aigis-chart-sm">
-			<canvas id="aigis-chart-cost-trend"></canvas>
+	<!-- Cost & budget charts -->
+	<div class="aigis-row">
+		<div class="aigis-col-2">
+			<div class="aigis-card">
+				<h3><?php esc_html_e( 'Daily Variable API Spend (30 Days)', 'ai-governance-suite' ); ?></h3>
+				<div class="aigis-chart-wrap aigis-chart-sm">
+					<canvas id="aigis-chart-cost-trend"></canvas>
+				</div>
+			</div>
 		</div>
+		<?php if ( ! empty( $budgets ) ) : ?>
+		<div class="aigis-col">
+			<div class="aigis-card">
+				<h3><?php esc_html_e( 'Budget Utilisation', 'ai-governance-suite' ); ?></h3>
+				<div class="aigis-chart-wrap aigis-chart-sm">
+					<canvas id="aigis-chart-budget-utilisation"></canvas>
+				</div>
+			</div>
+		</div>
+		<?php endif; ?>
 	</div>
 </div>

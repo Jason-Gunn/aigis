@@ -9,7 +9,7 @@
 if ( ! defined( 'ABSPATH' ) ) exit;
 ?>
 <?php if ( empty( $linked_incidents ) ) : ?>
-	<p style="color:#646970"><?php esc_html_e( 'No incidents linked to this policy.', 'ai-governance-suite' ); ?></p>
+	<p class="aigis-text-muted"><?php esc_html_e( 'No incidents linked to this policy.', 'ai-governance-suite' ); ?></p>
 <?php else : ?>
 	<ul style="margin:0;padding-left:16px;">
 		<?php foreach ( $linked_incidents as $inc ) :

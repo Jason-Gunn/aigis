@@ -49,7 +49,7 @@ $tabs = [
 			   class="<?php echo esc_attr( 'aigis-tab' . ( $active_tab === $slug ? ' aigis-tab-active' : '' ) ); ?>">
 				<?php echo esc_html( $label ); ?>
 				<?php if ( $slug === 'pending' && ! empty( $stats['pending'] ) ) : ?>
-					<span style="background:#d63638;color:#fff;border-radius:10px;padding:1px 6px;font-size:.75rem;margin-left:4px;">
+					<span class="aigis-tab-badge">
 						<?php echo esc_html( $stats['pending'] ); ?>
 					</span>
 				<?php endif; ?>

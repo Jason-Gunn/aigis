@@ -90,12 +90,31 @@ class AIGIS_Page_Cost {
 		}
 		unset( $budget );
 
+		$budget_labels    = [];
+		$budget_used      = [];
+		$budget_remaining = [];
+		$budget_pct       = [];
+		foreach ( $budgets as $b ) {
+			$limit = (float) $b['budget_usd'];
+			$spent = round( (float) $b['actual_spend'], 2 );
+			$budget_labels[]    = (string) $b['label'];
+			$budget_used[]      = $spent;
+			$budget_remaining[] = round( max( 0.0, $limit - $spent ), 2 );
+			$budget_pct[]       = (float) $b['pct_used'];
+		}
+
 		wp_add_inline_script(
 			'aigis-charts',
 			'var aigisChartData = ' . wp_json_encode( [
 				'costTrend' => [
 					'labels' => wp_list_pluck( $cost_trend, 'date' ),
 					'actual' => array_map( 'floatval', wp_list_pluck( $cost_trend, 'cost_usd' ) ),
+				],
+				'budgetUtil' => [
+					'labels'    => $budget_labels,
+					'used'      => $budget_used,
+					'remaining' => $budget_remaining,
+					'pct'       => $budget_pct,
 				],
 			] ) . ';',
 			'before'

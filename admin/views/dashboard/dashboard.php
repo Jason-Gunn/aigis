@@ -34,9 +34,19 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 			<div class="aigis-kpi-label"><?php esc_html_e( 'Sessions (30d)', 'ai-governance-suite' ); ?></div>
 			<div class="aigis-kpi-value"><?php echo esc_html( number_format( (int) ( $kpi['total_sessions'] ?? 0 ) ) ); ?></div>
 		</div>
+		<?php
+		$_total_tokens = (int) ( $kpi['total_tokens'] ?? 0 );
+		if ( $_total_tokens >= 1000000 ) {
+			$_tokens_display = number_format( $_total_tokens / 1000000, 1 ) . 'M';
+		} elseif ( $_total_tokens >= 10000 ) {
+			$_tokens_display = number_format( $_total_tokens / 1000, 1 ) . 'K';
+		} else {
+			$_tokens_display = number_format( $_total_tokens );
+		}
+		?>
 		<div class="aigis-kpi-card">
 			<div class="aigis-kpi-label"><?php esc_html_e( 'Tokens Used (30d)', 'ai-governance-suite' ); ?></div>
-			<div class="aigis-kpi-value"><?php echo esc_html( number_format( (int) ( $kpi['total_tokens'] ?? 0 ) ) ); ?></div>
+			<div class="aigis-kpi-value" title="<?php echo esc_attr( number_format( $_total_tokens ) ); ?>"><?php echo esc_html( $_tokens_display ); ?></div>
 		</div>
 		<div class="aigis-kpi-card <?php echo ( $kpi['mtd_cost'] ?? 0 ) > 0 ? '' : 'aigis-kpi-success'; ?>">
 			<div class="aigis-kpi-label"><?php esc_html_e( 'MTD Cost', 'ai-governance-suite' ); ?></div>

@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 			data-post="<?php echo esc_attr( $post->ID ); ?>">
 			▶ <?php esc_html_e( 'Run Test', 'ai-governance-suite' ); ?>
 		</button>
-		<span style="margin-left:8px;color:#646970;font-size:.8125rem;">
+		<span class="aigis-text-muted" style="margin-left:8px;font-size:.8125rem;">
 			<?php esc_html_e( 'The prompt template will be filled with this input before sending.', 'ai-governance-suite' ); ?>
 		</span>
 	</p>

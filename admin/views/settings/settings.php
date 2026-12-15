@@ -203,62 +203,68 @@ $tabs = [
 		<?php elseif ( $active_tab === 'developer' ) : ?>
 		<!-- ===== Developer Tools ===== -->
 		<div class="aigis-card">
-			<h3><?php esc_html_e( 'Test Data', 'ai-governance-suite' ); ?></h3>
-			<p><?php esc_html_e( 'Populate every section of the plugin with realistic sample data for exploration and demonstration purposes. Test data is tagged and tracked so it can be removed cleanly without affecting any real records.', 'ai-governance-suite' ); ?></p>
+			<h3><?php esc_html_e( 'Mock & Demo Data', 'ai-governance-suite' ); ?></h3>
+			<p><?php esc_html_e( 'Populate the Dashboard, Analytics, Cost & Budgets, Evaluation, Stress Tests, Agents, AI Inventory, and all governance panels with realistic mock data — including 30-day charts, graphs, subscriptions, and sample records. Mock data is tracked separately so it can be removed cleanly without affecting real records.', 'ai-governance-suite' ); ?></p>
 
 			<?php $counts = AIGIS_Test_Data::count_existing(); ?>
-			<table class="wp-list-table widefat striped" style="max-width:480px;margin-bottom:1.5rem">
-				<thead>
-					<tr>
-						<th><?php esc_html_e( 'Section', 'ai-governance-suite' ); ?></th>
-						<th style="text-align:center"><?php esc_html_e( 'Test Records', 'ai-governance-suite' ); ?></th>
-					</tr>
-				</thead>
-				<tbody>
-					<?php
-					$labels = [
-						'prompts'      => __( 'Prompts', 'ai-governance-suite' ),
-						'policies'     => __( 'Policies', 'ai-governance-suite' ),
-						'workflows'    => __( 'Workflows', 'ai-governance-suite' ),
-						'incidents'    => __( 'Incidents', 'ai-governance-suite' ),
-						'inventory'    => __( 'AI Inventory', 'ai-governance-suite' ),
-						'usage_logs'   => __( 'Usage Logs', 'ai-governance-suite' ),
-						'audit'        => __( 'Audit Trail', 'ai-governance-suite' ),
-						'cost_budgets' => __( 'Cost Budgets', 'ai-governance-suite' ),
-						'eval_results' => __( 'Evaluation Results', 'ai-governance-suite' ),
-						'guardrail'    => __( 'Guardrail Triggers', 'ai-governance-suite' ),
-					];
-					foreach ( $labels as $key => $label ) :
-						$n = absint( $counts[ $key ] ?? 0 );
-					?>
-					<tr>
-						<td><?php echo esc_html( $label ); ?></td>
-						<td style="text-align:center"><?php echo $n > 0 ? wp_kses_post( '<strong>' . $n . '</strong>' ) : esc_html__( '—', 'ai-governance-suite' ); ?></td>
-					</tr>
-					<?php endforeach; ?>
-				</tbody>
-			</table>
+			<div class="aigis-table-wrap" style="max-width:520px;margin-bottom:1.5rem;">
+				<table class="aigis-table">
+					<thead>
+						<tr>
+							<th><?php esc_html_e( 'Section', 'ai-governance-suite' ); ?></th>
+							<th style="text-align:center"><?php esc_html_e( 'Mock Records', 'ai-governance-suite' ); ?></th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php
+						$labels = [
+							'inventory'     => __( 'AI Inventory (Models)', 'ai-governance-suite' ),
+							'agents'        => __( 'Registered Agents', 'ai-governance-suite' ),
+							'usage_logs'    => __( 'Usage Logs (30d Charts)', 'ai-governance-suite' ),
+							'subscriptions' => __( 'Fixed AI Subscriptions', 'ai-governance-suite' ),
+							'cost_budgets'  => __( 'Cost Budgets', 'ai-governance-suite' ),
+							'eval_results'  => __( 'Evaluation Results & Trends', 'ai-governance-suite' ),
+							'stress_runs'   => __( 'Stress Test Runs', 'ai-governance-suite' ),
+							'guardrail'     => __( 'Guardrail Triggers', 'ai-governance-suite' ),
+							'prompts'       => __( 'Prompts', 'ai-governance-suite' ),
+							'skills'        => __( 'Agent Skills', 'ai-governance-suite' ),
+							'policies'      => __( 'Policies', 'ai-governance-suite' ),
+							'workflows'     => __( 'Workflows (Diagrams)', 'ai-governance-suite' ),
+							'incidents'     => __( 'Incidents', 'ai-governance-suite' ),
+							'audit'         => __( 'Audit Trail', 'ai-governance-suite' ),
+						];
+						foreach ( $labels as $key => $label ) :
+							$n = absint( $counts[ $key ] ?? 0 );
+						?>
+						<tr>
+							<td><?php echo esc_html( $label ); ?></td>
+							<td style="text-align:center"><?php echo $n > 0 ? wp_kses_post( '<strong>' . number_format( $n ) . '</strong>' ) : esc_html__( '—', 'ai-governance-suite' ); ?></td>
+						</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+			</div>
 
 			<p>
 				<button type="button" id="aigis-generate-test-data" class="button button-primary"
 					<?php disabled( array_sum( $counts ) > 0 ); ?>>
-					<?php esc_html_e( 'Generate Test Data', 'ai-governance-suite' ); ?>
+					<?php esc_html_e( 'Generate Mock Data', 'ai-governance-suite' ); ?>
 				</button>
 				&nbsp;
 				<button type="button" id="aigis-purge-test-data" class="button button-secondary"
 					<?php disabled( array_sum( $counts ) === 0 ); ?>>
-					<?php esc_html_e( 'Remove Test Data', 'ai-governance-suite' ); ?>
+					<?php esc_html_e( 'Remove Mock Data', 'ai-governance-suite' ); ?>
 				</button>
 			</p>
 			<div id="aigis-test-data-log"></div>
 		</div>
 
-		<div class="aigis-card" style="border-top:3px solid #d63638;margin-top:1.5rem">
-			<h3 style="color:#d63638"><?php esc_html_e( 'Factory Reset', 'ai-governance-suite' ); ?></h3>
-			<p><?php esc_html_e( 'Permanently deletes every record created by this plugin — all CPT posts (prompts, policies, workflows, incidents), all custom-table rows, and all plugin options — then re-runs the activator so the plugin is in a clean-install state. Use this when you need a completely fresh environment for testing.', 'ai-governance-suite' ); ?></p>
+		<div class="aigis-card aigis-card-danger" style="margin-top:1.5rem">
+			<h3 class="aigis-danger-heading"><?php esc_html_e( 'Factory Reset', 'ai-governance-suite' ); ?></h3>
+			<p><?php esc_html_e( 'Permanently deletes every record created by this plugin — all CPT posts (prompts, skills, policies, workflows, incidents), all custom-table rows, and all plugin options — then re-runs the activator so the plugin is in a clean-install state. Use this when you need a completely fresh environment for testing.', 'ai-governance-suite' ); ?></p>
 			<p><strong><?php esc_html_e( 'This cannot be undone.', 'ai-governance-suite' ); ?></strong></p>
 			<p>
-				<button type="button" id="aigis-factory-reset" class="button" style="background:#d63638;border-color:#b32d2e;color:#fff">
+				<button type="button" id="aigis-factory-reset" class="button aigis-btn-danger">
 					<?php esc_html_e( 'Reset All Plugin Data', 'ai-governance-suite' ); ?>
 				</button>
 			</p>

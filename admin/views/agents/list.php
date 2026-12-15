@@ -170,14 +170,14 @@ $blended_cost     = (float) get_option( 'aigis_blended_cost_per_1k_tokens', 0.00
 						</td>
 						<td><code><?php echo esc_html( $agent->slug ); ?></code></td>
 						<td>
-							<span style="font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:<?php echo $agent_zone === 'public' ? '#fef3c7;color:#92400e' : '#dcfce7;color:#166534'; ?>;">
+							<span class="aigis-badge aigis-badge-<?php echo esc_attr( $agent_zone ); ?>">
 								<?php echo esc_html( ucfirst( $agent_zone ) ); ?>
 							</span>
 						</td>
 						<td><?php echo $owner_user ? esc_html( $owner_user->display_name ) : '<span class="description">' . esc_html__( 'Unassigned', 'ai-governance-suite' ) . '</span>'; ?></td>
 						<td><code><?php echo esc_html( is_array( $allowed ) ? implode( ', ', $allowed ) : '' ); ?></code></td>
 						<td><?php echo esc_html( strtoupper( $agent->pii_policy ) ); ?></td>
-						<td style="<?php echo $over_80 ? 'color:#b91c1c;font-weight:600;' : ''; ?>">
+						<td class="<?php echo $over_80 ? 'aigis-text-danger' : ''; ?>" style="<?php echo $over_80 ? 'font-weight:600;' : ''; ?>">
 							$<?php echo esc_html( number_format( $spend, 2 ) ); ?>
 							/ $<?php echo esc_html( number_format( $budget, 2 ) ); ?>
 						</td>

@@ -309,12 +309,12 @@
 				setTimeout( function () { location.reload(); }, 1500 );
 			} else {
 				$log.html( '<div class="notice notice-error inline"><p>' + ( res.data || 'Error.' ) + '</p></div>' );
-				$btn.prop( 'disabled', false ).text( 'Generate Test Data' );
+				$btn.prop( 'disabled', false ).text( 'Generate Mock Data' );
 			}
 		} )
 		.fail( function () {
 			$log.html( '<div class="notice notice-error inline"><p>Network error.</p></div>' );
-			$btn.prop( 'disabled', false ).text( 'Generate Test Data' );
+			$btn.prop( 'disabled', false ).text( 'Generate Mock Data' );
 		} );
 	} );
 
@@ -333,12 +333,12 @@
 				setTimeout( function () { location.reload(); }, 1500 );
 			} else {
 				$log.html( '<div class="notice notice-error inline"><p>' + ( res.data || 'Error.' ) + '</p></div>' );
-				$btn.prop( 'disabled', false ).text( 'Remove Test Data' );
+				$btn.prop( 'disabled', false ).text( 'Remove Mock Data' );
 			}
 		} )
 		.fail( function () {
 			$log.html( '<div class="notice notice-error inline"><p>Network error.</p></div>' );
-			$btn.prop( 'disabled', false ).text( 'Remove Test Data' );
+			$btn.prop( 'disabled', false ).text( 'Remove Mock Data' );
 		} );
 	} );
 

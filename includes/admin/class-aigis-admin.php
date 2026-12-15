@@ -22,6 +22,7 @@ class AIGIS_Admin {
 		$loader->add_action( 'admin_menu', $this, 'register_menus' );
 		$loader->add_action( 'admin_menu', $this, 'ensure_dashboard_submenu_first', 999 );
 		$loader->add_action( 'admin_head', $this, 'render_admin_menu_icon_styles' );
+		$loader->add_filter( 'admin_body_class', $this, 'add_admin_body_classes' );
 		$loader->add_action( 'admin_enqueue_scripts', $this, 'enqueue_assets' );
 		$loader->add_action( 'admin_notices', $this, 'show_initial_api_key_notice' );
 		$loader->add_action( 'wp_ajax_aigis_inbox_unread_count',    $this, 'ajax_inbox_unread_count' );
@@ -39,8 +40,8 @@ class AIGIS_Admin {
 		$badge  = $unread > 0 ? ' <span class="awaiting-mod">' . absint( $unread ) . '</span>' : '';
 
 		add_menu_page(
-			__( 'AI Governance', 'ai-governance-suite' ),
-			__( 'AI Governance', 'ai-governance-suite' ) . $badge,
+			__( 'AIGIS', 'ai-governance-suite' ),
+			__( 'AIGIS', 'ai-governance-suite' ) . $badge,
 			AIGIS_Capabilities::VIEW_AI_INVENTORY,
 			'aigis-dashboard',
 			[ new AIGIS_Page_Dashboard(), 'render' ],
@@ -166,6 +167,27 @@ class AIGIS_Admin {
 		echo '<style>#toplevel_page_aigis-dashboard .wp-menu-image img{width:20px;height:20px;padding-top:7px;opacity:1;}</style>';
 	}
 
+	/**
+	 * Add body classes on AIGIS admin screens so theming applies across custom pages,
+	 * CPT list/edit screens, and taxonomies without affecting unrelated WP Admin screens.
+	 */
+	public function add_admin_body_classes( string $classes ): string {
+		if ( ! $this->is_aigis_screen() ) {
+			return $classes;
+		}
+
+		$classes .= ' aigis-admin-screen';
+
+		if ( class_exists( 'ReAtrium_Module_Theming' ) ) {
+			$preset_slug = ReAtrium_Module_Theming::get_active_preset_slug();
+			$presets     = ReAtrium_Module_Theming::get_presets();
+			$mode        = (string) ( $presets[ $preset_slug ]['mode'] ?? 'dark' );
+			$classes    .= ( $mode === 'dark' ) ? ' aigis-theme-dark' : ' aigis-theme-light';
+		}
+
+		return $classes;
+	}
+
 	// -----------------------------------------------------------------------
 	// Asset loading
 	// -----------------------------------------------------------------------
@@ -210,7 +232,7 @@ class AIGIS_Admin {
 				$decls[] = esc_attr( $var ) . ':' . esc_attr( $val );
 			}
 			if ( ! empty( $decls ) ) {
-				wp_add_inline_style( 'aigis-admin', '.aigis-wrap{' . implode( ';', $decls ) . '}' );
+				wp_add_inline_style( 'aigis-admin', ':root,body.aigis-admin-screen,.aigis-wrap{' . implode( ';', $decls ) . '}' );
 			}
 		}
 
@@ -243,8 +265,8 @@ class AIGIS_Admin {
 					'skillStatusNotePrompt'    => __( 'Optional transition note:', 'ai-governance-suite' ),
 					'saving'                   => __( 'Saving…', 'ai-governance-suite' ),
 					'testing'                  => __( 'Running test…', 'ai-governance-suite' ),
-					'confirmGenerateTestData'  => __( 'Generate sample data for all sections? This will populate every section of the plugin with realistic test records.', 'ai-governance-suite' ),
-					'confirmPurgeTestData'     => __( 'Permanently delete ALL test data? This cannot be undone.', 'ai-governance-suite' ),
+					'confirmGenerateTestData'  => __( 'Generate mock data for all sections? This will populate the dashboard, charts, graphs, and every governance section with realistic demo records.', 'ai-governance-suite' ),
+					'confirmPurgeTestData'     => __( 'Permanently delete ALL mock data? This cannot be undone.', 'ai-governance-suite' ),
 					'confirmFactoryReset1'     => __( 'FACTORY RESET: This will permanently delete every record created by this plugin and cannot be undone. Continue?', 'ai-governance-suite' ),
 					'confirmFactoryReset2'     => __( 'Are you absolutely sure? Type YES to confirm.', 'ai-governance-suite' ),
 					'generating'               => __( 'Generating…', 'ai-governance-suite' ),
@@ -256,7 +278,7 @@ class AIGIS_Admin {
 		);
 
 		// Chart.js — on dashboard, analytics, cost, and eval pages.
-		if ( in_array( $hook, [ 'toplevel_page_aigis-dashboard', 'ai-governance_page_aigis-analytics', 'ai-governance_page_aigis-cost', 'ai-governance_page_aigis-eval' ], true ) ) {
+		if ( $this->is_chart_screen( $hook ) ) {
 			// Use the UMD build which creates a global Chart object.
 			// The local vendor file is the ESM build which needs type="module".
 			$local_umd = AIGIS_PLUGIN_DIR . 'admin/js/vendor/chart.umd.min.js';
@@ -488,10 +510,49 @@ class AIGIS_Admin {
 	// Helpers
 	// -----------------------------------------------------------------------
 
-	private function is_aigis_screen( string $hook ): bool {
-		if ( str_contains( $hook, 'aigis' ) ) {
+	private function is_aigis_screen( string $hook = '' ): bool {
+		if ( '' !== $hook && str_contains( $hook, 'aigis' ) ) {
 			return true;
 		}
+
+		if ( function_exists( 'get_current_screen' ) ) {
+			$screen = get_current_screen();
+			if ( $screen ) {
+				if ( str_contains( (string) $screen->id, 'aigis' ) ) {
+					return true;
+				}
+				if ( str_starts_with( (string) $screen->post_type, 'aigis_' ) ) {
+					return true;
+				}
+				if ( str_starts_with( (string) $screen->taxonomy, 'aigis_' ) ) {
+					return true;
+				}
+			}
+		}
+
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended
+		$page = sanitize_key( $_GET['page'] ?? '' );
+		if ( str_starts_with( $page, 'aigis' ) ) {
+			return true;
+		}
+
+		$post_type = sanitize_key( $_GET['post_type'] ?? '' );
+		if ( str_starts_with( $post_type, 'aigis_' ) ) {
+			return true;
+		}
+
+		$taxonomy = sanitize_key( $_GET['taxonomy'] ?? '' );
+		if ( str_starts_with( $taxonomy, 'aigis_' ) ) {
+			return true;
+		}
+
+		if ( ! empty( $_GET['post'] ) ) {
+			$pt = (string) get_post_type( absint( $_GET['post'] ) );
+			if ( str_starts_with( $pt, 'aigis_' ) ) {
+				return true;
+			}
+		}
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 		global $post;
 		if ( isset( $post->post_type ) && str_starts_with( $post->post_type, 'aigis_' ) ) {
@@ -499,6 +560,25 @@ class AIGIS_Admin {
 		}
 
 		return false;
+	}
+
+	private function is_chart_screen( string $hook ): bool {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$page = sanitize_key( $_GET['page'] ?? '' );
+		if ( in_array( $page, [ 'aigis-dashboard', 'aigis-analytics', 'aigis-cost', 'aigis-eval' ], true ) ) {
+			return true;
+		}
+
+		return in_array(
+			$hook,
+			[
+				'toplevel_page_aigis-dashboard',
+				'aigis_page_aigis-analytics',
+				'aigis_page_aigis-cost',
+				'aigis_page_aigis-eval',
+			],
+			true
+		);
 	}
 
 	private function is_workflow_editor_screen( string $hook ): bool {

@@ -1,6 +1,6 @@
 /*
  * AI Governance and Infrastructure Suite — Admin Stylesheet
- * Loaded on all AIGIS admin pages.
+ * Loaded on all AIGIS admin pages, CPT screens, and taxonomies.
  */
 
 /* =========================================================================
@@ -9,6 +9,7 @@
    automatically with the active ReAtrium user preset when ReAtrium is active.
    ========================================================================= */
 :root,
+body.aigis-admin-screen,
 .aigis-wrap {
 	--ra-bg:            #f3f5fa;
 	--ra-sidebar:       #ffffff;
@@ -32,6 +33,9 @@
 	--ra-danger-fg:     #b91c1c;
 	--ra-shadow:        0 2px 10px rgba(15, 23, 42, 0.06);
 
+	/* WordPress admin canvas behind AIGIS panels */
+	--aigis-wp-canvas:  #444444;
+
 	/* Legacy --aigis-* aliases mapped to shared tokens */
 	--aigis-blue:       var(--ra-accent);
 	--aigis-blue-dark:  var(--ra-accent-hover);
@@ -47,50 +51,157 @@
 }
 
 /* =========================================================================
-   Layout helpers
+   WordPress Admin Chrome — Content Canvas & Active Sidebar Menu Pointer
+   Changes default WP #f0f0f1 content background and active menu arrow to
+   #444444 grey on AIGIS screens (this stylesheet only loads on AIGIS screens).
    ========================================================================= */
-.aigis-wrap {
+html.wp-toolbar,
+body.aigis-admin-screen,
+body.aigis-admin-screen #wpwrap,
+body.aigis-admin-screen #wpcontent,
+body.aigis-admin-screen #wpbody,
+body.aigis-admin-screen #wpbody-content,
+body.aigis-admin-screen #wpfooter {
+	background-color: var(--aigis-wp-canvas);
+}
+
+body.aigis-theme-dark {
+	color-scheme: dark;
+}
+
+/* Active left-sidebar triangle pointer pointing to "AIGIS" */
+body.aigis-admin-screen ul#adminmenu a.wp-has-current-submenu::after,
+body.aigis-admin-screen ul#adminmenu > li.current > a.current::after,
+body.aigis-admin-screen #adminmenu li.wp-has-current-submenu a.wp-has-current-submenu::after,
+body.aigis-admin-screen #adminmenu li.current a.menu-top::after,
+ul#adminmenu #toplevel_page_aigis-dashboard.wp-has-current-submenu > a::after,
+ul#adminmenu #toplevel_page_aigis-dashboard.current > a::after {
+	border-right-color: var(--aigis-wp-canvas);
+}
+
+/* Keep WP footer readable on #444444 canvas */
+body.aigis-admin-screen #wpfooter {
+	color: #cbd5e1;
+}
+body.aigis-admin-screen #wpfooter a {
+	color: #e2e8f0;
+}
+body.aigis-admin-screen #wpfooter a:hover {
+	color: #ffffff;
+}
+
+/* Screen Options / Help tabs at top-right */
+body.aigis-admin-screen #screen-meta {
+	background: var(--ra-surface);
+	border-color: var(--ra-border);
+	color: var(--ra-text-soft);
+	box-shadow: var(--aigis-shadow);
+}
+body.aigis-admin-screen #screen-meta h5,
+body.aigis-admin-screen #screen-meta legend,
+body.aigis-admin-screen #screen-meta label {
+	color: var(--ra-text);
+}
+body.aigis-admin-screen #screen-meta-links .screen-meta-toggle {
+	background: transparent;
+}
+body.aigis-admin-screen #screen-meta-links .show-settings {
+	background: var(--ra-surface);
+	border-color: var(--ra-border);
+	color: var(--ra-text-soft);
+	box-shadow: none;
+}
+body.aigis-admin-screen #screen-meta-links .show-settings:hover,
+body.aigis-admin-screen #screen-meta-links .show-settings:focus {
+	background: var(--ra-surface-hover);
+	color: var(--ra-text);
+}
+
+/* =========================================================================
+   Layout & Surface Containers (Custom Pages + AIGIS CPT / Taxonomy Screens)
+   ========================================================================= */
+.aigis-wrap,
+body.aigis-admin-screen #wpbody-content > .wrap:not(.aigis-wrap) {
 	margin: 16px 20px 24px 0;
 	padding: 20px 24px;
 	background: var(--ra-bg);
 	color: var(--ra-text);
 	border: 1px solid var(--ra-border);
 	border-radius: 12px;
+	box-shadow: var(--aigis-shadow);
 }
+
 .aigis-wrap h1,
 .aigis-wrap h2,
 .aigis-wrap h3,
-.aigis-wrap h4 {
+.aigis-wrap h4,
+body.aigis-admin-screen .wrap h1,
+body.aigis-admin-screen .wrap h2,
+body.aigis-admin-screen .wrap h3,
+body.aigis-admin-screen .wrap h4 {
 	color: var(--ra-text);
 }
+
 .aigis-wrap p,
 .aigis-wrap li,
 .aigis-wrap td,
 .aigis-wrap th,
-.aigis-wrap label {
+.aigis-wrap label,
+body.aigis-admin-screen .wrap p,
+body.aigis-admin-screen .wrap li,
+body.aigis-admin-screen .wrap td,
+body.aigis-admin-screen .wrap th,
+body.aigis-admin-screen .wrap label,
+body.aigis-admin-screen .form-table th,
+body.aigis-admin-screen .form-table td {
 	color: var(--ra-text-soft);
 }
-.aigis-wrap a {
+
+.aigis-wrap strong,
+body.aigis-admin-screen .wrap strong,
+body.aigis-admin-screen .row-title {
+	color: var(--ra-text);
+}
+
+.aigis-wrap .description,
+.aigis-wrap .aigis-text-muted,
+body.aigis-admin-screen .wrap .description,
+body.aigis-admin-screen .wrap .subtitle,
+body.aigis-admin-screen .displaying-num,
+body.aigis-admin-screen .subsubsub,
+body.aigis-admin-screen .subsubsub .count,
+body.aigis-admin-screen #edit-slug-box {
+	color: var(--ra-muted);
+}
+
+.aigis-wrap a,
+body.aigis-admin-screen .wrap a {
 	color: var(--ra-accent-text);
 }
-.aigis-wrap code {
+.aigis-wrap a:hover,
+body.aigis-admin-screen .wrap a:hover {
+	color: var(--ra-accent);
+}
+body.aigis-admin-screen .subsubsub a.current {
+	color: var(--ra-text);
+}
+
+.aigis-wrap hr,
+body.aigis-admin-screen .wrap hr {
+	border-color: var(--ra-border);
+}
+
+.aigis-wrap code,
+.aigis-wrap pre,
+body.aigis-admin-screen .wrap code,
+body.aigis-admin-screen .wrap pre {
 	background: var(--ra-surface-2);
 	color: var(--ra-text);
 	border: 1px solid var(--ra-border-soft);
 	border-radius: 5px;
 	padding: 2px 6px;
 }
-.aigis-wrap input[type="text"],
-.aigis-wrap input[type="number"],
-.aigis-wrap input[type="url"],
-.aigis-wrap input[type="password"],
-.aigis-wrap input[type="date"],
-.aigis-wrap select,
-.aigis-wrap textarea {
-	background: var(--ra-surface-2);
-	color: var(--ra-text);
-	border-color: var(--ra-border);
-}
+
 .aigis-row {
 	display: flex;
 	flex-wrap: wrap;
@@ -105,6 +216,173 @@
 }
 .aigis-col-3 {
 	flex: 3 1 660px;
+}
+
+/* =========================================================================
+   Form Controls & Buttons (WP Admin Core Overrides on AIGIS Screens)
+   ========================================================================= */
+.aigis-wrap input[type="text"],
+.aigis-wrap input[type="number"],
+.aigis-wrap input[type="url"],
+.aigis-wrap input[type="password"],
+.aigis-wrap input[type="date"],
+.aigis-wrap input[type="email"],
+.aigis-wrap input[type="search"],
+.aigis-wrap input[type="file"],
+.aigis-wrap select,
+.aigis-wrap textarea,
+body.aigis-admin-screen .wrap input[type="text"],
+body.aigis-admin-screen .wrap input[type="number"],
+body.aigis-admin-screen .wrap input[type="url"],
+body.aigis-admin-screen .wrap input[type="password"],
+body.aigis-admin-screen .wrap input[type="date"],
+body.aigis-admin-screen .wrap input[type="email"],
+body.aigis-admin-screen .wrap input[type="search"],
+body.aigis-admin-screen .wrap input[type="file"],
+body.aigis-admin-screen .wrap select,
+body.aigis-admin-screen .wrap textarea {
+	background-color: var(--ra-surface-2);
+	color: var(--ra-text);
+	border: 1px solid var(--ra-border);
+	border-radius: 6px;
+	box-shadow: none;
+}
+
+body.aigis-admin-screen .wrap input:focus,
+body.aigis-admin-screen .wrap select:focus,
+body.aigis-admin-screen .wrap textarea:focus {
+	border-color: var(--ra-accent);
+	box-shadow: 0 0 0 1px var(--ra-accent);
+	outline: none;
+}
+
+body.aigis-admin-screen .wrap input::placeholder,
+body.aigis-admin-screen .wrap textarea::placeholder {
+	color: var(--ra-muted);
+}
+
+body.aigis-admin-screen .wrap select option {
+	background-color: var(--ra-surface);
+	color: var(--ra-text);
+}
+
+body.aigis-admin-screen .wrap input[type="checkbox"],
+body.aigis-admin-screen .wrap input[type="radio"] {
+	background-color: var(--ra-surface-2);
+	border-color: var(--ra-border);
+	box-shadow: none;
+}
+
+body.aigis-admin-screen .wrap input[type="checkbox"]:checked::before {
+	filter: brightness(1.3);
+}
+
+/* WordPress Buttons */
+body.aigis-admin-screen .wrap .button,
+body.aigis-admin-screen .wrap .button-secondary,
+body.aigis-admin-screen .wrap .page-title-action {
+	background: var(--ra-surface-2);
+	color: var(--ra-text);
+	border-color: var(--ra-border);
+	box-shadow: none;
+	text-shadow: none;
+}
+body.aigis-admin-screen .wrap .button:hover,
+body.aigis-admin-screen .wrap .button:focus,
+body.aigis-admin-screen .wrap .button-secondary:hover,
+body.aigis-admin-screen .wrap .button-secondary:focus,
+body.aigis-admin-screen .wrap .page-title-action:hover,
+body.aigis-admin-screen .wrap .page-title-action:focus {
+	background: var(--ra-surface-hover);
+	color: var(--ra-text);
+	border-color: var(--ra-accent);
+}
+
+body.aigis-admin-screen .wrap .button-primary {
+	background: var(--ra-accent);
+	border-color: var(--ra-accent);
+	color: #ffffff;
+}
+body.aigis-admin-screen .wrap .button-primary:hover,
+body.aigis-admin-screen .wrap .button-primary:focus {
+	background: var(--ra-accent-hover);
+	border-color: var(--ra-accent-hover);
+	color: #ffffff;
+}
+
+body.aigis-admin-screen .wrap .button:disabled,
+body.aigis-admin-screen .wrap .button[disabled],
+body.aigis-admin-screen .wrap .button-primary:disabled,
+body.aigis-admin-screen .wrap .button-primary[disabled] {
+	background: var(--ra-surface-2) !important;
+	color: var(--ra-muted) !important;
+	border-color: var(--ra-border) !important;
+	text-shadow: none !important;
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+
+body.aigis-admin-screen .wrap .button-link-delete,
+body.aigis-admin-screen .wrap .row-actions span.delete a,
+body.aigis-admin-screen .wrap .row-actions span.trash a,
+body.aigis-admin-screen .wrap a.submitdelete {
+	color: var(--ra-danger-fg);
+}
+body.aigis-admin-screen .wrap .button.button-link-delete {
+	border-color: var(--ra-danger-fg);
+}
+body.aigis-admin-screen .wrap .button.button-link-delete:hover {
+	background: var(--ra-danger-bg);
+	color: var(--ra-danger-fg);
+	border-color: var(--ra-danger-fg);
+}
+
+body.aigis-admin-screen .wrap .aigis-btn-danger {
+	background: var(--ra-danger-fg);
+	border-color: var(--ra-danger-fg);
+	color: #ffffff;
+}
+body.aigis-admin-screen .wrap .aigis-btn-danger:hover,
+body.aigis-admin-screen .wrap .aigis-btn-danger:focus {
+	background: var(--ra-danger-fg);
+	border-color: var(--ra-danger-fg);
+	color: #ffffff;
+	opacity: 0.9;
+}
+
+/* =========================================================================
+   WordPress Core Notices on AIGIS Screens
+   ========================================================================= */
+body.aigis-admin-screen .notice,
+body.aigis-admin-screen div.updated,
+body.aigis-admin-screen div.error {
+	background: var(--ra-surface);
+	border: 1px solid var(--ra-border);
+	border-left-width: 4px;
+	color: var(--ra-text);
+	box-shadow: var(--aigis-shadow);
+	border-radius: 6px;
+}
+body.aigis-admin-screen .notice p,
+body.aigis-admin-screen .notice li {
+	color: var(--ra-text-soft);
+}
+body.aigis-admin-screen .notice-success,
+body.aigis-admin-screen div.updated {
+	border-left-color: var(--ra-ok-fg);
+}
+body.aigis-admin-screen .notice-warning {
+	border-left-color: var(--ra-warn-fg);
+}
+body.aigis-admin-screen .notice-error,
+body.aigis-admin-screen div.error {
+	border-left-color: var(--ra-danger-fg);
+}
+body.aigis-admin-screen .notice-info {
+	border-left-color: var(--ra-accent);
+}
+body.aigis-admin-screen .notice-dismiss::before {
+	color: var(--ra-muted);
 }
 
 /* =========================================================================
@@ -128,7 +406,7 @@
 	font-size: 2rem;
 	font-weight: 700;
 	color: var(--aigis-gray-900);
-	line-height: 1;
+	line-height: 1.1;
 	margin: 4px 0;
 }
 .aigis-kpi-card .aigis-kpi-label {
@@ -142,15 +420,18 @@
 .aigis-kpi-card.aigis-kpi-success { border-top-color: var(--aigis-green); }
 
 /* =========================================================================
-   Cards / panels
+   Cards, Panels & WordPress Core .card / .postbox
    ========================================================================= */
-.aigis-card {
+.aigis-card,
+body.aigis-admin-screen .wrap .card {
 	background: var(--ra-surface);
 	border: 1px solid var(--ra-border);
 	border-radius: var(--aigis-radius);
 	box-shadow: var(--aigis-shadow);
 	padding: 20px 24px;
 	margin-bottom: 16px;
+	color: var(--ra-text-soft);
+	max-width: none;
 }
 .aigis-card h3 {
 	margin-top: 0;
@@ -170,6 +451,78 @@
 	border: none;
 	padding: 0;
 }
+.aigis-card-danger {
+	border-top: 3px solid var(--ra-danger-fg);
+}
+.aigis-danger-heading,
+.aigis-text-danger {
+	color: var(--ra-danger-fg) !important;
+}
+
+/* WordPress CPT Edit Screen Metaboxes (.postbox) & Editor Chrome */
+body.aigis-admin-screen .postbox {
+	background: var(--ra-surface);
+	border: 1px solid var(--ra-border);
+	border-radius: var(--aigis-radius);
+	box-shadow: var(--aigis-shadow);
+	color: var(--ra-text-soft);
+}
+body.aigis-admin-screen .postbox-header,
+body.aigis-admin-screen .postbox .hndle {
+	border-bottom: 1px solid var(--ra-border);
+	color: var(--ra-text);
+}
+body.aigis-admin-screen .postbox .handlediv,
+body.aigis-admin-screen .postbox .toggle-indicator::before,
+body.aigis-admin-screen .postbox .handle-order-higher,
+body.aigis-admin-screen .postbox .handle-order-lower {
+	color: var(--ra-muted);
+}
+body.aigis-admin-screen #titlediv #title {
+	background: var(--ra-surface);
+	color: var(--ra-text);
+	border-color: var(--ra-border);
+}
+body.aigis-admin-screen #minor-publishing-actions,
+body.aigis-admin-screen .misc-pub-section {
+	border-color: var(--ra-border-soft);
+	color: var(--ra-text-soft);
+}
+body.aigis-admin-screen .misc-pub-section::before {
+	color: var(--ra-muted);
+}
+body.aigis-admin-screen #major-publishing-actions {
+	background: var(--ra-surface-2);
+	border-top: 1px solid var(--ra-border);
+	border-radius: 0 0 var(--aigis-radius) var(--aigis-radius);
+}
+body.aigis-admin-screen #wp-content-editor-container,
+body.aigis-admin-screen .wp-editor-container {
+	border-color: var(--ra-border);
+	background: var(--ra-surface);
+}
+body.aigis-admin-screen .quicktags-toolbar,
+body.aigis-admin-screen #wp-content-editor-tools {
+	background: var(--ra-surface-2);
+	border-color: var(--ra-border);
+}
+body.aigis-admin-screen .wp-switch-editor {
+	background: var(--ra-surface-2);
+	color: var(--ra-muted);
+	border-color: var(--ra-border);
+}
+body.aigis-admin-screen .html-active .switch-html,
+body.aigis-admin-screen .tmce-active .switch-tmce {
+	background: var(--ra-surface);
+	color: var(--ra-text);
+	border-bottom-color: var(--ra-surface);
+}
+body.aigis-admin-screen .categorydiv div.tabs-panel,
+body.aigis-admin-screen .customlinkdiv div.tabs-panel,
+body.aigis-admin-screen .posttypediv div.tabs-panel {
+	background: var(--ra-surface-2);
+	border-color: var(--ra-border);
+}
 
 /* =========================================================================
    Chart containers
@@ -180,40 +533,75 @@
 	width: 100%;
 }
 .aigis-chart-wrap.aigis-chart-sm {
-	height: 180px;
+	height: 200px;
 }
 .aigis-chart-wrap.aigis-chart-lg {
 	height: 380px;
 }
 
 /* =========================================================================
-   Tables
+   Tables (.aigis-table + WP Core .wp-list-table / .widefat / .striped)
    ========================================================================= */
 .aigis-table-wrap {
 	overflow-x: auto;
 }
-.aigis-table {
+.aigis-table,
+body.aigis-admin-screen .wrap table.widefat,
+body.aigis-admin-screen .wrap table.wp-list-table {
 	width: 100%;
 	border-collapse: collapse;
 	font-size: .875rem;
+	background: var(--ra-surface);
+	border: 1px solid var(--ra-border);
+	color: var(--ra-text-soft);
+	box-shadow: none;
+	border-radius: var(--aigis-radius);
+	overflow: hidden;
 }
-.aigis-table thead th {
-	background: var(--aigis-gray-100);
-	border-bottom: 2px solid var(--aigis-gray-200);
+.aigis-table thead th,
+body.aigis-admin-screen .wrap table.widefat thead th,
+body.aigis-admin-screen .wrap table.widefat thead td,
+body.aigis-admin-screen .wrap table.widefat tfoot th,
+body.aigis-admin-screen .wrap table.widefat tfoot td,
+body.aigis-admin-screen .wrap table.wp-list-table thead th,
+body.aigis-admin-screen .wrap table.wp-list-table thead td,
+body.aigis-admin-screen .wrap table.wp-list-table tfoot th,
+body.aigis-admin-screen .wrap table.wp-list-table tfoot td {
+	background: var(--ra-surface-2);
+	color: var(--ra-text);
+	border-bottom: 2px solid var(--ra-border);
+	border-top-color: var(--ra-border);
 	padding: 10px 12px;
 	text-align: left;
 	font-weight: 600;
 	white-space: nowrap;
 }
-.aigis-table tbody tr:nth-child(even) {
-	background: var(--aigis-gray-100);
+body.aigis-admin-screen .wrap table.wp-list-table thead th a,
+body.aigis-admin-screen .wrap table.wp-list-table tfoot th a {
+	color: var(--ra-text);
 }
-.aigis-table tbody td {
+body.aigis-admin-screen .wrap table.widefat tbody tr,
+body.aigis-admin-screen .wrap table.wp-list-table tbody tr {
+	background: var(--ra-surface);
+}
+.aigis-table tbody tr:nth-child(even),
+body.aigis-admin-screen .wrap table.striped > tbody > :nth-child(odd),
+body.aigis-admin-screen .wrap table.widefat.striped > tbody > :nth-child(odd) {
+	background: var(--ra-surface-2);
+}
+.aigis-table tbody td,
+body.aigis-admin-screen .wrap table.widefat tbody td,
+body.aigis-admin-screen .wrap table.widefat tbody th,
+body.aigis-admin-screen .wrap table.wp-list-table tbody td,
+body.aigis-admin-screen .wrap table.wp-list-table tbody th {
 	padding: 8px 12px;
-	border-bottom: 1px solid var(--aigis-gray-200);
+	border-bottom: 1px solid var(--ra-border-soft);
+	color: var(--ra-text-soft);
 	vertical-align: middle;
 }
-.aigis-table tbody tr:hover {
+.aigis-table tbody tr:hover,
+body.aigis-admin-screen .wrap table.widefat tbody tr:hover,
+body.aigis-admin-screen .wrap table.wp-list-table tbody tr:hover {
 	background: var(--ra-surface-hover);
 }
 .aigis-table .column-actions {
@@ -221,10 +609,41 @@
 	width: 1%;
 }
 
+/* Pagination (.tablenav / .tablenav-pages) */
+body.aigis-admin-screen .tablenav .tablenav-pages {
+	color: var(--ra-muted);
+}
+body.aigis-admin-screen .tablenav-pages a,
+body.aigis-admin-screen .tablenav-pages .current,
+body.aigis-admin-screen .tablenav-pages .tablenav-pages-navspan {
+	display: inline-block;
+	min-width: 28px;
+	padding: 3px 8px;
+	text-align: center;
+	border-radius: 6px;
+	border: 1px solid var(--ra-border);
+	background: var(--ra-surface-2);
+	color: var(--ra-text-soft);
+	text-decoration: none;
+	margin-left: 3px;
+}
+body.aigis-admin-screen .tablenav-pages a:hover {
+	background: var(--ra-surface-hover);
+	border-color: var(--ra-accent);
+	color: var(--ra-text);
+}
+body.aigis-admin-screen .tablenav-pages .current {
+	background: var(--ra-accent);
+	border-color: var(--ra-accent);
+	color: #ffffff;
+	font-weight: 600;
+}
+
 /* =========================================================================
-   Status badges
+   Status & severity badges
    ========================================================================= */
-.aigis-badge {
+.aigis-badge,
+.aigis-status-badge {
 	display: inline-block;
 	padding: 2px 8px;
 	border-radius: 10px;
@@ -233,21 +652,49 @@
 	line-height: 1.6;
 	text-transform: uppercase;
 	letter-spacing: .03em;
+	background: var(--ra-surface-2);
+	color: var(--ra-text-soft);
 }
 .aigis-badge-pass,
 .aigis-badge-active,
 .aigis-badge-approved,
-.aigis-badge-resolved { background: var(--ra-ok-bg); color: var(--ra-ok-fg); }
+.aigis-badge-resolved,
+.aigis-badge-low,
+.aigis-badge-production,
+.aigis-badge-publish,
+.aigis-badge-intranet,
+.aigis-status-badge.status-publish,
+.aigis-status-badge.status-aigis-approved { background: var(--ra-ok-bg); color: var(--ra-ok-fg); }
+
 .aigis-badge-fail,
 .aigis-badge-error,
-.aigis-badge-open     { background: var(--ra-danger-bg); color: var(--ra-danger-fg); }
+.aigis-badge-open,
+.aigis-badge-high,
+.aigis-badge-critical,
+.aigis-badge-revoked,
+.aigis-badge-rejected,
+.aigis-badge-deprecated { background: var(--ra-danger-bg); color: var(--ra-danger-fg); }
+
 .aigis-badge-flagged,
 .aigis-badge-warn,
-.aigis-badge-pending  { background: var(--ra-warn-bg); color: var(--ra-warn-fg); }
+.aigis-badge-pending,
+.aigis-badge-pending-review,
+.aigis-badge-under-review,
+.aigis-badge-in-review,
+.aigis-badge-medium,
+.aigis-badge-paused,
+.aigis-badge-public,
+.aigis-status-badge.status-aigis-in-review { background: var(--ra-warn-bg); color: var(--ra-warn-fg); }
+
 .aigis-badge-inactive,
 .aigis-badge-retired,
-.aigis-badge-draft    { background: var(--ra-surface-2); color: var(--ra-muted); }
-.aigis-badge-investigating { background: var(--ra-accent-soft); color: var(--ra-accent-text); }
+.aigis-badge-draft,
+.aigis-status-badge.status-draft { background: var(--ra-surface-2); color: var(--ra-muted); }
+
+.aigis-badge-investigating,
+.aigis-badge-staging,
+.aigis-badge-development,
+.aigis-badge-hybrid { background: var(--ra-accent-soft); color: var(--ra-accent-text); }
 
 /* =========================================================================
    Progress / budget bars
@@ -273,6 +720,7 @@
    ========================================================================= */
 .aigis-tabs {
 	display: flex;
+	flex-wrap: wrap;
 	border-bottom: 2px solid var(--aigis-gray-200);
 	margin-bottom: 20px;
 	gap: 4px;
@@ -295,6 +743,16 @@
 	color: var(--aigis-blue);
 	font-weight: 600;
 }
+.aigis-tab-badge {
+	display: inline-block;
+	background: var(--ra-danger-fg);
+	color: #ffffff;
+	border-radius: 10px;
+	padding: 1px 6px;
+	font-size: .75rem;
+	margin-left: 4px;
+	line-height: 1.4;
+}
 
 /* =========================================================================
    Filters / search bar
@@ -315,7 +773,8 @@
 }
 .aigis-filter-bar select,
 .aigis-filter-bar input[type="text"],
-.aigis-filter-bar input[type="date"] {
+.aigis-filter-bar input[type="date"],
+.aigis-filter-bar input[type="number"] {
 	min-width: 140px;
 	height: 32px;
 	padding: 0 8px;
@@ -367,6 +826,15 @@
 }
 .aigis-mermaid-source {
 	flex: 1;
+}
+.aigis-mermaid-source textarea {
+	width: 100%;
+	font-family: monospace;
+	font-size: .875rem;
+	resize: vertical;
+	background: var(--ra-surface-2);
+	color: var(--ra-text);
+	border: 1px solid var(--ra-border);
 }
 .aigis-mermaid-preview {
 	flex: 2;
@@ -432,7 +900,7 @@
 	content: '';
 	position: absolute;
 	inset: 0;
-	background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="none" stroke="%232271b1" stroke-width="4" stroke-dasharray="28 56" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="0 20 20" to="360 20 20" dur=".8s" repeatCount="indefinite"/></circle></svg>') center/40px no-repeat;
+	background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="none" stroke="%237d64fa" stroke-width="4" stroke-dasharray="28 56" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="0 20 20" to="360 20 20" dur=".8s" repeatCount="indefinite"/></circle></svg>') center/40px no-repeat;
 }
 
 /* =========================================================================
