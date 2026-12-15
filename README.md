@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="assets/aigis-github-header-hdmi.png" alt="AIGIS for WordPress: The AI governance control plane for your team's agents, data, and spend." width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/aigis-github-header-hdmi.png">
+    <source media="(prefers-color-scheme: light)" srcset="assets/aigis-github-header-hdmi-lm.png">
+    <img src="assets/aigis-github-header-hdmi-lm.png" alt="AIGIS for WordPress: The AI governance control plane for your team's agents, data, and spend." width="100%">
+  </picture>
 </p>
 
 # AIGIS
@@ -43,18 +47,38 @@ AIGIS ships with a complete governance toolkit covering runtime controls, lifecy
 | 🗄️ **AI Inventory & Embedding Hub** | Central registry of AI models, vendors, and connectors, plus an optional OpenAI/Ollama embedding hub for RAG pipelines. |
 | 🔒 **Immutable Audit Trail** | Append-only log of agent actions, WordPress 7+ Ability executions, guardrail blocks, and governance changes. |
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/aigis-dashboard-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="assets/aigis-dashboard-light.png">
+    <img src="assets/aigis-dashboard-light.png" alt="AIGIS WordPress Admin Dashboard showing 30-day session volume, model usage breakdown, MTD spend, open incidents, active AI models, evaluation pass rate, and expiring policies." width="100%">
+  </picture>
+  <br>
+  <sub><em>The AIGIS Dashboard in WordPress Admin: 30-day session volume, model usage breakdown, MTD cost, open incidents, evaluation pass rate, and policies expiring soon.</em></sub>
+</p>
+
 ---
 
 ## Dual-Mode: Standalone or Paired with ReAtrium
 
 AIGIS is a single plugin that adapts automatically to your WordPress stack with zero hard dependencies:
 
-- **Standalone Mode:** Manage everything from **WP Admin → AI Governance** with full dashboards, charts, CPT editors, and REST API access.
+- **Standalone Mode:** Manage everything from **WP Admin → AIGIS** with full dashboards, charts, CPT editors, and REST API access.
 - **Paired with [ReAtrium](https://github.com/Jason-Gunn/ReAtrium):** When ReAtrium is active on the same site, AIGIS automatically registers itself via `reatrium_register_modules` and unlocks:
   - A **3-column AI Governance portal** at `/intranet/aigis/` with ReAtrium's left navigation rail, stretching center workspace, borderless right-rail stats, and native incident-reporting modal.
   - **Shared Theming:** Both `/intranet/aigis/` and AIGIS's WP Admin pages automatically inherit the user's active ReAtrium theme preset (*Midnight*, *Daylight*, *Nordic Slate*, *Evergreen*, *Warm Paper*, *High Contrast*, or custom brand themes) via `--ra-*` CSS variables.
   - **Active Module Telemetry:** Live introspection of every enabled ReAtrium core and community module, including CPT record counts, registered WP 7+ Abilities, declared agents, and 30-day AI usage/spend.
   - **Whole-Intranet Alerts & Search:** Open incidents, 24-hour guardrail hits, paused agents, and over-budget warnings appear in ReAtrium's top-right notification bell, while agents and governance assets are searchable from the global `Ctrl K` bar.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/aigis-agents-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="assets/aigis-agents-light.png">
+    <img src="assets/aigis-agents-light.png" alt="AIGIS Registered AI Agents view inside ReAtrium's 3-column portal showing module zones, DLP policies, monthly budgets, instant Pause kill-switches, and right-rail governance stats." width="100%">
+  </picture>
+  <br>
+  <sub><em>Registered AI Agents inside ReAtrium's 3-column portal at <code>/intranet/aigis/</code>: module zones, DLP policies, monthly budgets, and one-click kill-switches.</em></sub>
+</p>
 
 ---
 
@@ -73,13 +97,23 @@ External integrations should authenticate with the plugin-managed `X-AIGIS-API-K
 | `POST` | `/guardrail/check` | Scan prompt text for PII, secrets, and policy violations |
 | `POST` | `/eval` | Submit an evaluation result |
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/aigis-audit-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="assets/aigis-audit-light.png">
+    <img src="assets/aigis-audit-light.png" alt="AIGIS Append-Only Audit Trail showing immutable governance events, target objects, summaries, and UTC timestamps inside the portal." width="100%">
+  </picture>
+  <br>
+  <sub><em>Append-only audit trail recording every agent action, WordPress 7+ Ability execution, guardrail block, and governance event.</em></sub>
+</p>
+
 ---
 
 ## Quick Start
 
 1. **Install & Activate** AIGIS in `wp-content/plugins/ai-governance-suite/` on WordPress 6.4+ (WordPress 7.0+ recommended for native AI & Abilities).
 2. **Copy Your API Key:** On first activation, a REST API key is generated and shown once in the admin notice. Copy and store it safely.
-3. **Explore or Seed Sample Data:** Open **WP Admin → AI Governance → Settings → Developer Tools** to optionally generate sample data across every governance section.
+3. **Explore or Seed Mock Data:** Open **WP Admin → AIGIS → Settings → Developer Tools** to optionally generate mock data across every governance section, chart, and graph.
 4. **Pair with ReAtrium (Optional):** If [ReAtrium](https://github.com/Jason-Gunn/ReAtrium) is active, visit **`/intranet/aigis/`** and click **Sync module agents** to import agents from all enabled intranet modules.
 
 ---
@@ -101,7 +135,7 @@ AIGIS registers granular capabilities on activation and assigns sensible default
 
 ## Documentation
 
-- **User & Administrator Manual:** [docs/USER-GUIDE.md](docs/USER-GUIDE.md) (also available in-plugin under **WP Admin → AI Governance → User Manual**)
+- **User & Administrator Manual:** [docs/USER-GUIDE.md](docs/USER-GUIDE.md) (also available in-plugin under **WP Admin → AIGIS → User Manual**)
 - **ReAtrium Integration Spec:** [ReAtrium AIGIS Integration Guide](https://github.com/Jason-Gunn/ReAtrium/blob/main/docs/AIGIS-INTEGRATION.md)
 
 ---
