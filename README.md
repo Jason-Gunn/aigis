@@ -54,7 +54,7 @@ AIGIS ships with a complete governance toolkit covering runtime controls, lifecy
     <img src="assets/aigis-dashboard-light.png" alt="AIGIS WordPress Admin Dashboard showing 30-day session volume, model usage breakdown, MTD spend, open incidents, active AI models, evaluation pass rate, and expiring policies." width="100%">
   </picture>
   <br>
-  <sub><em>The AIGIS Dashboard in WordPress Admin: 30-day session volume, model usage breakdown, MTD cost, open incidents, evaluation pass rate, and policies expiring soon.</em></sub>
+  <sub><em>The AIGIS Dashboard in WordPress Admin: 30-day session volume, model usage breakdown, MTD cost, open incidents, evaluation pass rate, and expiring policies.</em></sub>
 </p>
 
 ---
